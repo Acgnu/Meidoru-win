@@ -64,7 +64,16 @@ namespace AcgnuX.Controls
             {
                 if (!File.Exists(imagePath)) return null;
 
-                return ImageUtil.GetBitmapImage(imagePath);
+                try
+                {
+                    return ImageUtil.GetBitmapImage(imagePath);
+                }
+                catch (Exception exp)
+                {
+                    Console.WriteLine($"读取图片{imagePath}异常");
+                    Console.WriteLine(exp);
+                    return null;
+                }
             });
         }
 

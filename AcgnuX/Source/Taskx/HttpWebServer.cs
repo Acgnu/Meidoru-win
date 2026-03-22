@@ -170,7 +170,7 @@ namespace AcgnuX.Source.Taskx.Http
             DownloadRequestAction?.Invoke(new Tan8SheetCrawlArg()
             {
                 Ypid = Convert.ToInt32(httpListenerContext.Request.QueryString["ypid"]),
-                SheetUrl = string.Format("http://www.77music.com/flash_get_yp_info.php?ypid={0}&sccode={1}&r1={2}&r2={3}&input=123",
+                SheetUrl = string.Format("http://www.tan8.com/flash_get_yp_info.php?ypid={0}&sccode={1}&r1={2}&r2={3}&input=123",
                 httpListenerContext.Request.QueryString["ypid"],
                 httpListenerContext.Request.QueryString["sccode"],
                 httpListenerContext.Request.QueryString["r1"],

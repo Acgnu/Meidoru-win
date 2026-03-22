@@ -307,14 +307,14 @@ namespace SharedLib.Utils
         /// <returns></returns>
         public static string GetMD5(string fileFullPath)
         {
-            using (HashAlgorithm hash = HashAlgorithm.Create())
+            using (var hash = MD5.Create())
             {
-                using (FileStream file1 = new FileStream(fileFullPath, FileMode.Open))
+                using (var file1 = new FileStream(fileFullPath, FileMode.Open))
                 {
                     byte[] buffer = hash.ComputeHash(file1);
                     hash.Clear();
                     //将字节数组转换成十六进制的字符串形式
-                    StringBuilder stringBuilder = new StringBuilder();
+                    var stringBuilder = new StringBuilder();
                     for (int i = 0; i < buffer.Length; i++)
                     {
                         stringBuilder.Append(buffer[i].ToString("x2"));
