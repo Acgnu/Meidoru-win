@@ -72,7 +72,6 @@ namespace AcgnuX
                 //viewmodel
                 .AddTransient<MainWindowViewModel>()
                 .AddTransient<DnsManageViewModel>()
-                .AddTransient<PwdRepositoryViewModel>()
                 .AddTransient<PianoScoreDownloadRecordViewModel>()
                 .AddTransient<Tan8PlayerViewModel>()
                 .AddTransient<SettingsViewModel>()

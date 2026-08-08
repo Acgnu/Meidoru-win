@@ -10,14 +10,6 @@ namespace AcgnuX.Source.ViewModel
     public class SettingsViewModel : ObservableObject
     {
         /// <summary>
-        /// 账号文件
-        /// </summary>
-        public string AccountJsonPath
-        {
-            get => Settings.Default.AccountFilePath;
-            set => SetProperty(Settings.Default.AccountFilePath, value, Settings.Default, (s, v) => { s.AccountFilePath = v; s.Save(); });
-        }
-        /// <summary>
         /// 乐谱目录
         /// </summary>
         public string PianoScorePath

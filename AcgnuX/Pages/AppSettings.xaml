@@ -29,14 +29,6 @@
     <Border Style="{StaticResource SettingContentBorderStyle}">
         <StackPanel>
             <DockPanel Style="{StaticResource FormDockBaseStyle}">
-                <TextBlock Text="{x:Static res:Resources.S_PwdConfigFilePath}" Style="{StaticResource HintTextTextBlockStyle}" />
-                <Grid>
-                    <TextBox x:Name="TextBoxPasswordConfigPath" Style="{StaticResource TextBoxBase}" Text="{Binding AccountJsonPath}"/>
-                    <Path MouseLeftButtonDown="OnChooseFIle" Style="{StaticResource SettingsOpenFolderPathIcoStyle}"/>
-                </Grid>
-            </DockPanel>
-
-            <DockPanel Style="{StaticResource FormDockBaseStyle}">
                 <TextBlock Text="{x:Static res:Resources.S_Tan8SheetSavePath}" Style="{StaticResource HintTextTextBlockStyle}" />
                 <Grid>
                     <TextBox x:Name="TextBoxPianoScoreConfigPath" Style="{StaticResource TextBoxBase}" Text="{Binding PianoScorePath}"/>

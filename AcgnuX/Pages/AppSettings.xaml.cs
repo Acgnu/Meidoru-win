@@ -35,20 +35,6 @@ namespace AcgnuX.Pages
         }
 
         /// <summary>
-        /// 选择文件
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void OnChooseFIle(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            var path = WindowUtil.OpenFileDialogForPath("C:\\", "JSON文件|*.JSON");
-            if (!string.IsNullOrEmpty(path))
-            {
-                ViewModel.AccountJsonPath = path;
-            }
-        }
-
-        /// <summary>
         /// 选择数据库文件
         /// </summary>
         /// <param name="sender"></param>

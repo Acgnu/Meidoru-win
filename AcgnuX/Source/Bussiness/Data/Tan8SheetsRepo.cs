@@ -90,7 +90,7 @@ namespace AcgnuX.Source.Bussiness.Data
                 return dataList;
             }
             //查询记录
-            sql.Append(" order by star desc limit @maxRow OFFSET @maxRow * (@curPage - 1)");
+            sql.Append(" order by ypid desc limit @maxRow OFFSET @maxRow * (@curPage - 1)");
             sqlArgs.Add(new SQLiteParameter("@maxRow", pageSize));
             sqlArgs.Add(new SQLiteParameter("@curPage", pageNo));
 

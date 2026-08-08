@@ -28,39 +28,39 @@ namespace AcgnuX.Source.ViewModel
     /// </summary>
     public class MainWindowViewModel : CommonWindowViewModel
     {
-        //±êÌâÀ¸¸ß¶È
+        //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß¶ï¿½
         public int TitleHeightGridLength { get; set; } = 38;
-        //²Ëµ¥¼¯ºÏ
+        //ï¿½Ëµï¿½ï¿½ï¿½ï¿½ï¿½
         public ObservableCollection<NavMenu> navMenus { get; set; } = null;
-        //²Ëµ¥µã»÷ÃüÁî
+        //ï¿½Ëµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         public ICommand OnNavMenuItemClickCommand { get; set; }
-        //faviconÍ¼±êµã»÷ÃüÁî
+        //faviconÍ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         public ICommand FaviconClickCommand { get; set; }
-        //½øÈëÉèÖÃÒ³ÃæÃüÁî
+        //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         public ICommand OnSettingCommand { get; set; }
-        //¸ü»»±³¾°Í¼ÃüÁî
+        //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¼ï¿½ï¿½ï¿½ï¿½
         public ICommand OnRefreshBackgroundCommand { get; }
-        //Ö÷´°¿Ú±³¾°Í¼Æ¬
+        //ï¿½ï¿½ï¿½ï¿½ï¿½Ú±ï¿½ï¿½ï¿½Í¼Æ¬
         private Brush _mainWindowBackgroundBrush;
         public Brush MainWindowBackgroundBrush { get => _mainWindowBackgroundBrush; set => SetProperty(ref _mainWindowBackgroundBrush, value); }
-        //ÉèÖÃÒ³Ãæ
+        //ï¿½ï¿½ï¿½ï¿½Ò³ï¿½ï¿½
         private AppSettings _AppSettingsPage;
-        //Ê×Ò³
+        //ï¿½ï¿½Ò³
         private readonly Pages.Index _IndexPage;
-        //Ö÷ÄÚÈİ
+        //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         private Page _MainContent;
         public Page MainContent { get => _MainContent; set => SetProperty(ref _MainContent, value); }
-        //ÆøÅİÌáÊ¾
+        //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾
         public BubbleTipViwerViewModel BubbleTipViwerViewModel { get; set; } = new BubbleTipViwerViewModel();
-        //Ñ¡ÖĞµÄµ¼º½²Ëµ¥Ïî
+        //Ñ¡ï¿½ĞµÄµï¿½ï¿½ï¿½ï¿½Ëµï¿½ï¿½ï¿½
         private NavMenu _SelectedNavItem;
         public NavMenu SelectedNavItem { get => _SelectedNavItem; set => SetProperty(ref _SelectedNavItem, value); }
 
         public MainWindowViewModel() : base()
         {
-            //³õÊ¼»¯²Ëµ¥
+            //ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½Ëµï¿½
             InitializeMenus();
-            //Ö÷´°¿ÚÍË³öÔòÇ¿ÖÆÍË³öËùÓĞ
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë³ï¿½ï¿½ï¿½Ç¿ï¿½ï¿½ï¿½Ë³ï¿½ï¿½ï¿½ï¿½ï¿½
             CloseCommand = new RelayCommand<Window>((win) =>
             {
                 var storyBoardResource = win.FindResource("WindowFadeOutStoryboard") as Storyboard;
@@ -69,11 +69,11 @@ namespace AcgnuX.Source.ViewModel
                 {
                     Task.Run(() =>
                     {
-                        //Çå¿ÕËùÓĞÍ¨Öª
+                        //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨Öª
                         //AppNotificationManager.Uninstall();
-                        //ÍË³öTan8²¥·ÅÆ÷
+                        //ï¿½Ë³ï¿½Tan8ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
                         Tan8PlayUtil.ExitAll();
-                        //ÍË³ö³ÌĞò
+                        //ï¿½Ë³ï¿½ï¿½ï¿½ï¿½ï¿½
                         Environment.Exit(0);
                     });
                 });
@@ -90,7 +90,7 @@ namespace AcgnuX.Source.ViewModel
 
 
         /// <summary>
-        /// ÉèÖÃÒ³Ãæ
+        /// ï¿½ï¿½ï¿½ï¿½Ò³ï¿½ï¿½
         /// </summary>
         /// <param name="window"></param>
         private void OnSettingIconClick(Window window)
@@ -104,7 +104,7 @@ namespace AcgnuX.Source.ViewModel
         }
 
         /// <summary>
-        /// OnFavicon µã»÷ÊÂ¼ş
+        /// OnFavicon ï¿½ï¿½ï¿½ï¿½Â¼ï¿½
         /// </summary>
         private void OnFaviconClick()
         {
@@ -113,7 +113,7 @@ namespace AcgnuX.Source.ViewModel
         }
 
         /// <summary>
-        /// ²Ëµ¥µã»÷ÃüÁîÊµÏÖ
+        /// ï¿½Ëµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½
         /// </summary>
         /// <param name="navMenuItem"></param>
         private void NavMenuItemClick(NavMenu navMenuItem)
@@ -130,22 +130,21 @@ namespace AcgnuX.Source.ViewModel
         }
 
         /// <summary>
-        /// ³õÊ¼»¯²Ëµ¥
+        /// ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½Ëµï¿½
         /// </summary>
         private void InitializeMenus()
         {
             navMenus = new ObservableCollection<NavMenu>()
             {
-                new NavMenu() { name = "ÓòÃû½âÎö", pageType = typeof(DnsManage), icon=(Geometry)Application.Current.FindResource("Icon_Paperclip") },
-                new NavMenu() { name = "ÃÜÂë¿â",pageType = typeof( PwdRepositroy), icon=(Geometry)Application.Current.FindResource("Icon_PasswordBox") },
-                new NavMenu() { name = "Æ×¿â",pageType = typeof( Tan8SheetReponsitory), icon=(Geometry)Application.Current.FindResource("Icon_Book") },
-                new NavMenu() { name = "×¦»úÍ¬²½",pageType =typeof ( MobileDeviceControl), icon=(Geometry)Application.Current.FindResource("Icon_Cloud") },
-                new NavMenu() { name = "ÁªÏµÈË",pageType =typeof ( ContactManage), icon=(Geometry)Application.Current.FindResource("Icon_ContactBoox") }
+                new NavMenu() { name = "äº‘è§£æ", pageType = typeof(DnsManage), icon=(Geometry)Application.Current.FindResource("Icon_Paperclip") },
+                new NavMenu() { name = "ä¹è°±åº“",pageType = typeof( Tan8SheetReponsitory), icon=(Geometry)Application.Current.FindResource("Icon_Book") },
+                new NavMenu() { name = "çˆªæœºåŒæ­¥",pageType =typeof ( MobileDeviceControl), icon=(Geometry)Application.Current.FindResource("Icon_Cloud") },
+                new NavMenu() { name = "è”ç³»äºº",pageType =typeof ( ContactManage), icon=(Geometry)Application.Current.FindResource("Icon_ContactBoox") }
             };
         }
 
         /// <summary>
-        /// ³õÊ¼»¯Ö÷´°¿Ú±³¾°±ÊË¢
+        /// ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú±ï¿½ï¿½ï¿½ï¿½ï¿½Ë¢
         /// </summary>
         public void InitBackgroundBrush(double windowWidth)
         {
@@ -159,7 +158,7 @@ namespace AcgnuX.Source.ViewModel
         }
 
         /// <summary>
-        /// Ö´ĞĞ¸ü»»±³¾°ÃüÁî
+        /// Ö´ï¿½Ğ¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         /// </summary>
         private void ExecuteRefreshBackgroundCommand(Window window)
         {

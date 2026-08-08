@@ -8,7 +8,7 @@ using System.Windows;
 namespace AcgnuX.Pages
 {
     /// <summary>
-    /// PwdRepositroy.xaml 的交互逻辑
+    /// ContactManage.xaml 的交互逻辑
     /// </summary>
     public partial class ContactManage
     {
