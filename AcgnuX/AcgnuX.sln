@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.11.35312.102
+# Visual Studio Version 18
+VisualStudioVersion = 18.9.12105.275 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AcgnuX", "AcgnuX.csproj", "{E517D9EA-BC03-4E86-8594-2FCE06D4F5A9}"
 EndProject
@@ -12,6 +12,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PatchTool", "..\PatchTool\PatchTool.csproj", "{E05B5431-F48C-4566-B1B6-D55BF298E51E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlashControlLibrary", "..\FlashControlLibrary\FlashControlLibrary.csproj", "{4CFB0D7F-35D4-460C-916F-63D331C171DF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SheetDownloaderClient", "..\SheetDownloaderClient\SheetDownloaderClient.csproj", "{345C59EB-9DD8-4A79-BAB6-A6B178E1A6E4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,6 +41,10 @@ Global
 		{4CFB0D7F-35D4-460C-916F-63D331C171DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4CFB0D7F-35D4-460C-916F-63D331C171DF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4CFB0D7F-35D4-460C-916F-63D331C171DF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{345C59EB-9DD8-4A79-BAB6-A6B178E1A6E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{345C59EB-9DD8-4A79-BAB6-A6B178E1A6E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{345C59EB-9DD8-4A79-BAB6-A6B178E1A6E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{345C59EB-9DD8-4A79-BAB6-A6B178E1A6E4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -79,15 +79,6 @@ namespace AcgnuX.Properties {
         }
         
         /// <summary>
-        ///   查找类似 自动下载 的本地化字符串。
-        /// </summary>
-        public static string S_AutoDownload {
-            get {
-                return ResourceManager.GetString("S_AutoDownload", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   查找类似 容我再想想 的本地化字符串。
         /// </summary>
         public static string S_Cancel {
@@ -394,15 +385,6 @@ namespace AcgnuX.Properties {
         }
         
         /// <summary>
-        ///   查找类似 代理数量 的本地化字符串。
-        /// </summary>
-        public static string S_ProxyCount {
-            get {
-                return ResourceManager.GetString("S_ProxyCount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   查找类似 密码配置文件路径 的本地化字符串。
         /// </summary>
         public static string S_PwdConfigFilePath {
@@ -435,6 +417,15 @@ namespace AcgnuX.Properties {
         public static string S_SaveChanged {
             get {
                 return ResourceManager.GetString("S_SaveChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 下载服务地址 的本地化字符串。
+        /// </summary>
+        public static string S_SheetDownloaderServer {
+            get {
+                return ResourceManager.GetString("S_SheetDownloaderServer", resourceCulture);
             }
         }
         
@@ -511,11 +502,11 @@ namespace AcgnuX.Properties {
         }
         
         /// <summary>
-        ///   查找类似 Tan8曲谱保存路径 的本地化字符串。
+        ///   查找类似 乐谱保存路径 的本地化字符串。
         /// </summary>
-        public static string S_Tan8SheetSavePath {
+        public static string S_SheetSavePath {
             get {
-                return ResourceManager.GetString("S_Tan8SheetSavePath", resourceCulture);
+                return ResourceManager.GetString("S_SheetSavePath", resourceCulture);
             }
         }
         
@@ -546,13 +537,5 @@ namespace AcgnuX.Properties {
             }
         }
         
-        /// <summary>
-        ///   查找类似 使用代理 的本地化字符串。
-        /// </summary>
-        public static string S_UseProxy {
-            get {
-                return ResourceManager.GetString("S_UseProxy", resourceCulture);
-            }
-        }
     }
 }

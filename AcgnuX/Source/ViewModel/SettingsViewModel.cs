@@ -1,5 +1,4 @@
 ﻿using AcgnuX.Properties;
-using AcgnuX.Source.Taskx;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AcgnuX.Source.ViewModel
@@ -35,32 +34,12 @@ namespace AcgnuX.Source.ViewModel
             set => SetProperty(Settings.Default.SkinFolderPath, value, Settings.Default, (s, v) => { s.SkinFolderPath = v; s.Save(); });
         }
         /// <summary>
-        /// 代理
+        /// 乐谱下载服务地址
         /// </summary>
-        public string HttpProxyAddress
+        public string SheetDownloaderServer
         {
-            get => Settings.Default.HttpProxyAddress;
-            set
-            {
-                if (string.IsNullOrEmpty(value)) return;
-                if (!value.StartsWith("http://")) return;
-                SetProperty(Settings.Default.HttpProxyAddress, value, Settings.Default, (s, v) => { s.HttpProxyAddress = v; s.Save(); });
-            }
-        }
-
-        //IP代理数量
-        private int _proxyCount = 0;
-        public int ProxyCount { get => _proxyCount; set => SetProperty(ref _proxyCount, value); }
-
-        private readonly ProxyFactoryV2 _ProxyFactoryV2;
-
-        public SettingsViewModel(ProxyFactoryV2 proxyFactoryV2)
-        {
-            _ProxyFactoryV2 = proxyFactoryV2;
-            //代理池数量变更监听
-            ProxyCount = _ProxyFactoryV2.GetProxyCount;
-            //IP代理池数量变化通知
-            _ProxyFactoryV2.mProxyPoolCountChangeHandler += new Action<int>((curNum) => ProxyCount = curNum);
+            get => Settings.Default.SheetDownloaderServer;
+            set => SetProperty(Settings.Default.SheetDownloaderServer, value, Settings.Default, (s, v) => { s.SheetDownloaderServer = v; s.Save(); });
         }
     }
 }

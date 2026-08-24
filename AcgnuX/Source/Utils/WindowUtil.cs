@@ -79,11 +79,7 @@ namespace AcgnuX.Source.Utils
         /// <param name="alertLevel"></param>
         public static void ShowBubbleMessage(string message, AlertLevel alertLevel)
         {
-            WeakReferenceMessenger.Default.Send(new BubbleTipViewModel
-            {
-                AlertLevel = alertLevel,
-                Text = message
-            });
+            WeakReferenceMessenger.Default.Send(new BubbleTipMessage(message, alertLevel));
         }
     }
 }

@@ -35,7 +35,7 @@ namespace AcgnuX.Pages
             var result = new ConfirmDialog(AlertLevel.WARN, string.Format(Properties.Resources.S_DeleteConfirm, selected.Name)).ShowDialog();
             if (result.GetValueOrDefault())
             {
-                ViewModel.DeleteItem(selected);
+                ViewModel.DeleteCommand.Execute(selected);
             }
         }
 
@@ -69,13 +69,13 @@ namespace AcgnuX.Pages
             }).ShowDialog();
             if (result.GetValueOrDefault())
             {
-                ViewModel.Load(true);
+                ViewModel.LoadCommand.Execute(true);
             }
         }
 
         private void OnPageLoaded(object sender, RoutedEventArgs e)
         {
-            ViewModel.Load(false);
+            ViewModel.LoadCommand.Execute(false);
         }
     }
 }

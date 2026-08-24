@@ -24,7 +24,7 @@
     <None Remove="Assets\exe\wzsfont.ttf" />
     <None Remove="Assets\exe\ypres.dat" />
     <None Remove="Assets\flash\flashplayer.exe" />
-    <None Remove="Assets\flash\fuckTan8\Main.swf" />
+    <None Remove="Assets\flash\sheet-player\Main.swf" />
     <None Remove="Assets\flash\sounds.swf" />
     <None Remove="Assets\Ico\favicon.ico" />
     <None Remove="Assets\Images\avatar_default.jpg" />
@@ -36,7 +36,7 @@
     <None Remove="Assets\Images\icon_we.png" />
     <None Remove="Assets\Images\loading_nekololi.gif" />
     <None Remove="Assets\Images\piano-cover-default.jpg" />
-    <None Remove="Assets\Images\tan8_sheet_preview_default.png" />
+    <None Remove="Assets\Images\sheet_preview_default.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -67,10 +67,7 @@
     <Content Include="Assets\flash\flashplayer.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Assets\flash\fuckTan8\Main.swf">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Assets\flash\sounds.swf">
+    <Content Include="Assets\flash\sheet-player\Main.swf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -92,6 +89,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AlidnsLib\AlidnsLib.csproj" />
     <ProjectReference Include="..\SharedLib\SharedLib.csproj" />
+    <ProjectReference Include="..\SheetDownloaderClient\SheetDownloaderClient.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -108,7 +106,7 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
     <Resource Include="Assets\Images\piano-cover-default.jpg" />
-    <Resource Include="Assets\Images\tan8_sheet_preview_default.png" />
+    <Resource Include="Assets\Images\sheet_preview_default.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -136,6 +134,10 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Source\Taskx\" />
   </ItemGroup>
 
 </Project>

@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:AcgnuX.WindowX.Dialog"
         xmlns:res="clr-namespace:AcgnuX.Properties"
         mc:Ignorable="d"
-        Title="{x:Static res:Resources.S_EditPianoScore}" Height="225" Width="420" Style="{StaticResource DialogWindowBaseStyle}">
+        Title="{x:Static res:Resources.S_EditPianoScore}" Height="190" Width="420" Style="{StaticResource DialogWindowBaseStyle}">
 
     <Window.Icon>
         <DrawingImage>
@@ -18,39 +18,18 @@
         </DrawingImage>
     </Window.Icon>
 
-    <Window.Resources>
-        <!--名称输入框-->
-        <Style TargetType="TextBox" x:Key="TextBoxSheetNameStyle" BasedOn="{StaticResource TextBoxBase}">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Path=IsChecked, ElementName=CheckBoxAutoDownload}" Value="True">
-                    <Setter Property="IsEnabled" Value="False" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-    </Window.Resources>
-
     <DockPanel>
         <StackPanel DockPanel.Dock="Top">
-            <!--乐谱ID-->
+            <!--乐谱ID (支持逗号分隔多个)-->
             <DockPanel Style="{StaticResource FormDockBaseStyle}">
                 <TextBlock Text="{x:Static res:Resources.S_MusicId}" Style="{StaticResource FormFieldTextBlock}" />
-                <Grid>
-                    <TextBox Style="{StaticResource TextBoxBase}" Text="{Binding Ypid, Mode=OneWayToSource, UpdateSourceTrigger=LostFocus}" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <CheckBox x:Name="CheckBoxAutoDownload" IsChecked="{Binding AutoDownload, Mode=OneWayToSource, FallbackValue=False}" VerticalAlignment="Center" Content="{x:Static res:Resources.S_AutoDownload}" />
-                        <CheckBox IsChecked="{Binding UseProxy, Mode=OneWayToSource, FallbackValue=True}" VerticalAlignment="Center" Content="{x:Static res:Resources.S_UseProxy}" Margin="5 0 0 0" />
-                    </StackPanel> 
-                </Grid>
+                <TextBox Style="{StaticResource TextBoxBase}" Text="{Binding Ypid, Mode=OneWayToSource, UpdateSourceTrigger=LostFocus}" />
             </DockPanel>
 
             <!--乐谱名称-->
             <DockPanel Style="{StaticResource FormDockBaseStyle}">
                 <TextBlock Text="{x:Static res:Resources.S_Name}" Style="{StaticResource FormFieldTextBlock}"/>
-                <TextBox Text="{Binding SheetName, Mode=OneWayToSource}" Style="{StaticResource TextBoxSheetNameStyle}" />
-            </DockPanel>
-            <DockPanel Style="{StaticResource FormDockBaseStyle}">
-                <TextBlock Text="任务数" Style="{StaticResource FormFieldTextBlock}"/>
-                <TextBox Text="{Binding TaskNum, Mode=OneWayToSource, FallbackValue=5}" Style="{StaticResource TextBoxBase}" />
+                <TextBox Text="{Binding SheetName, Mode=OneWayToSource}" Style="{StaticResource TextBoxBase}" />
             </DockPanel>
         </StackPanel>
 

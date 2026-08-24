@@ -29,13 +29,13 @@ namespace SharedLib.Utils
         /// </summary>
         /// <param name="source">接口返回的数据源</param>
         /// <returns>Qumusic</returns>
-        public static Tan8music ParseToModel(int ypid, string source)
+        public static SheetMusicInfo ParseToModel(int ypid, string source)
         {
             var ypad_url = GetXmlNodeValue(source, "ypad_url");
             var ypa2_url = GetXmlNodeValue(source, "ypad_url2");
             var urlPrefix = ypad_url.Substring(0, ypad_url.LastIndexOf('/'));
             var mp3_url = urlPrefix + string.Format("/tan8_{0}.mp3", ypid);
-            return new Tan8music()
+            return new SheetMusicInfo()
             {
                 yp_create_time = Convert.ToUInt32(GetXmlNodeValue(source, "yp_create_time")),
                 yp_title = GetXmlNodeValue(source, "yp_title"),

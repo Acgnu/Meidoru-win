@@ -1,9 +1,9 @@
 ﻿namespace SharedLib.Model
 {
     /// <summary>
-    /// tan8接口返回的乐谱信息
+    /// 乐谱平台接口返回的乐谱信息
     /// </summary>
-    public class Tan8music
+    public class SheetMusicInfo
     {
         /// <summary>
         /// 创建时间

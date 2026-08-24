@@ -89,7 +89,7 @@ namespace AlidnsLib
         /// <param name="request"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentException"></exception>
-        private async Task<T> CallApi<T>(AlidnsRequest request) where T : class
+        private async Task<T> CallApi<T>(AlidnsRequest request, CancellationToken cancellationToken = default) where T : class
         {
             using (var httpClient = new HttpClient())
             {
@@ -132,15 +132,15 @@ namespace AlidnsLib
                 {
                     httpRequest.Headers.TryAddWithoutValidation(header.Key, header.Value.ToString());
                 }
-                var response = await httpClient.SendAsync(httpRequest);
+                var response = await httpClient.SendAsync(httpRequest, cancellationToken);
                 return await HttpContentJsonExtensions.ReadFromJsonAsync<T>(response.Content);
             }
         }
 
-        private async Task<T> Execute<T>(AlidnsRequest request) where T : class
+        private async Task<T> Execute<T>(AlidnsRequest request, CancellationToken cancellationToken = default) where T : class
         {
             GetAuthorization(request);
-            return await CallApi<T>(request);
+            return await CallApi<T>(request, cancellationToken);
         }
 
         /// <summary>
@@ -163,7 +163,7 @@ namespace AlidnsLib
         /// <param name="line"></param>
         /// <param name="value"></param>
         /// <returns></returns>
-        public async Task<DnsOperatorResult> CreateRecordAsync(string name, string type, string line, string value)
+        public async Task<DnsOperatorResult> CreateRecordAsync(string name, string type, string line, string value, CancellationToken cancellationToken = default)
         {
             var request = CreateDefaultRequest("AddDomainRecord");
 
@@ -172,7 +172,7 @@ namespace AlidnsLib
             request.QueryParam["Type"] = type;
             request.QueryParam["Value"] = value;
 
-            return await Execute<DnsOperatorResult>(request);
+            return await Execute<DnsOperatorResult>(request, cancellationToken);
         }
 
         /// <summary>
@@ -184,7 +184,7 @@ namespace AlidnsLib
         /// <param name="line"></param>
         /// <param name="value"></param>
         /// <returns></returns>
-        public async Task<DnsOperatorResult> ModifyRecordAsync(string id, string name, string type, string line, string value)
+        public async Task<DnsOperatorResult> ModifyRecordAsync(string id, string name, string type, string line, string value, CancellationToken cancellationToken = default)
         {
             var request = CreateDefaultRequest("UpdateDomainRecord");
 
@@ -200,7 +200,7 @@ namespace AlidnsLib
         /// 查询DNS记录列表
         /// </summary>
         /// <returns></returns>
-        public async Task<DnsRecordResult> QueryRecordsAsync()
+        public async Task<DnsRecordResult> QueryRecordsAsync(CancellationToken cancellationToken = default)
         {
             var request = CreateDefaultRequest("DescribeDomainRecords");
 
@@ -215,7 +215,7 @@ namespace AlidnsLib
         /// </summary>
         /// <param name="recordId"></param>
         /// <returns></returns>
-        public async Task<DnsOperatorResult> DeleteRecordAsync(string recordId)
+        public async Task<DnsOperatorResult> DeleteRecordAsync(string recordId, CancellationToken cancellationToken = default)
         {
             var request = CreateDefaultRequest("DeleteDomainRecord");
 

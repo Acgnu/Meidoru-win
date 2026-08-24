@@ -1,5 +1,4 @@
 ﻿using AcgnuX.Source.Bussiness.Constants;
-using AcgnuX.Source.Taskx;
 using AcgnuX.Source.Utils;
 using AcgnuX.Source.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,24 +13,12 @@ namespace AcgnuX.Pages
     public partial class AppSettings
     {
         public SettingsViewModel ViewModel { get; }
-        private ProxyFactoryV2 _ProxyFactoryV2 { get; }
 
         public AppSettings()
         {
             InitializeComponent();
             ViewModel = App.Current.Services.GetService<SettingsViewModel>();
-            _ProxyFactoryV2 = App.Current.Services.GetService<ProxyFactoryV2>();
             DataContext = ViewModel;
-        }
-
-        /// <summary>
-        /// 进入页面触发
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private async void OnPageLoaded(object sender, RoutedEventArgs e)
-        {
-            await _ProxyFactoryV2.StartTrack();
         }
 
         /// <summary>
@@ -76,16 +63,6 @@ namespace AcgnuX.Pages
             {
                 ViewModel.SkinFolderPath = path;
             }
-        }
-
-        /// <summary>
-        /// 离开页面触发
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void OnPageUnloaded(object sender, RoutedEventArgs e)
-        {
-            _ProxyFactoryV2.StopTrack();
         }
     }
 }

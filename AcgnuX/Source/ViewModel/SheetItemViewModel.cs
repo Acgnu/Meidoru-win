@@ -1,4 +1,5 @@
-﻿using AcgnuX.Properties;
+using AcgnuX.Properties;
+using AcgnuX.SheetDownloader;
 using AcgnuX.Source.Bussiness.Constants;
 using AcgnuX.Source.Bussiness.Data;
 using AcgnuX.Source.Utils;
@@ -73,13 +74,13 @@ namespace AcgnuX.Source.ViewModel
             WorkerSupportsCancellation = true
         };
 
-        private readonly Tan8SheetsRepo _Tan8SheetsRepo;
+        private readonly SheetClient _SheetClient;
 
         public SheetItemViewModel()
         {
-            this._Tan8SheetsRepo = App.Current.Services.GetService<Tan8SheetsRepo>();
+            this._SheetClient = App.Current.Services.GetService<SheetClient>();
 
-            OnItemPlayCommand = new RelayCommand<Tan8SheetReponsitoryViewModel>(OnCallItemPlay);
+            OnItemPlayCommand = new RelayCommand<SheetReponsitoryViewModel>(OnCallItemPlay);
             OnStarCommand = new RelayCommand(OnStar);
             OnOpenSheetFolderCommand = new RelayCommand(OnOpenSheetFolder);
             OnExportForShareCommand = new RelayCommand(OnExportForShare);
@@ -94,47 +95,78 @@ namespace AcgnuX.Source.ViewModel
         }
 
         /// <summary>
-        /// 调用播放
+        /// 调用播放 (通过后端 replay 接口查询播放文件类型后再播放)
         /// </summary>
-        private void OnCallItemPlay(Tan8SheetReponsitoryViewModel? sheetRepoViewModel)
+        private async void OnCallItemPlay(SheetReponsitoryViewModel? sheetRepoViewModel)
         {
-            //检查曲谱可否播放
-            //var tan8Music = _Tan8SheetsRepo.FindById(Id);
-            byte b1 = 1;
-            var playFileName = Ver == b1 ? ApplicationConstant.DEFAULT_SHEET_PLAY_FILE_FLASH : ApplicationConstant.DEFAULT_SHEET_PLAY_FILE_EXE;
-            var yuepuPath = FileUtil.GetTan8YuepuFolder(Settings.Default.Tan8HomeDir, Id.ToString());
-            var playFilePath = Path.Combine(yuepuPath, playFileName);
-            //手动选中行
-            sheetRepoViewModel.SelectedListData = this;
-            if (File.Exists(playFilePath))
+            try
             {
-                //播放所选曲谱
-                Tan8PlayUtil.Exit(Id);
-                Tan8PlayUtil.ExePlayById(Id, Ver, false);
-                return;
+                var replayData = await _SheetClient.GetReplayAsync(Id);
+                //手动选中行
+                sheetRepoViewModel.SelectedListData = this;
+                if (replayData.Replay == "77player")
+                {
+                    // 77player 播放器, version 区分播放文件格式(1=ypa2, 2=ypdx)
+                    SheetPlayUtil.Exit(Id);
+                    SheetPlayUtil.ExePlayById(Id, replayData.Version, false);
+                }
+                else if (replayData.Replay == "musicPlayer")
+                {
+                    //使用接口返回的 playfile 相对地址, 下载到临时文件夹后再调用默认播放器播放
+                    if (string.IsNullOrWhiteSpace(replayData.PlayFile))
+                    {
+                        WindowUtil.ShowBubbleInfo("该乐谱缺少播放文件, 无法播放");
+                        return;
+                    }
+                    WindowUtil.ShowBubbleMessage("正在下载播放文件并调用默认播放器...", AlertLevel.RUN);
+                    var bytes = await _SheetClient.DownloadPlayFileAsync(replayData.PlayFile);
+                    if (bytes == null || bytes.Length == 0)
+                    {
+                        WindowUtil.ShowBubbleError("下载播放文件失败, 请稍后重试");
+                        return;
+                    }
+                    //写入临时文件夹
+                    var folder = Path.Combine(Path.GetTempPath(), "Meidoru", "PlayCache");
+                    Directory.CreateDirectory(folder);
+                    var fileName = Path.GetFileName(replayData.PlayFile) ?? ApplicationConstant.DEFAULT_SHEET_AUDIO_FILE;
+                    var mp3Path = Path.Combine(folder, fileName);
+                    await File.WriteAllBytesAsync(mp3Path, bytes);
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo
+                        {
+                            FileName = mp3Path,
+                            UseShellExecute = true
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        //系统未关联默认播放器等导致启动失败, 提示而不是崩溃
+                        WindowUtil.ShowBubbleError(string.Format("无法打开播放文件, 请先为 {0} 设置默认播放器: {1}", Path.GetExtension(mp3Path), ex.Message));
+                    }
+                }
             }
-            //没有播放文件则判断有没有试听文件
-            var fullPath = Path.Combine(yuepuPath, ApplicationConstant.DEFAULT_SHEET_AUDIO_FILE);
-            if (!File.Exists(fullPath))
+            catch (Exception ex)
             {
-                WindowUtil.ShowBubbleInfo("该乐谱缺少播放文件和试听文件, 无法播放");
-                return;
+                WindowUtil.ShowBubbleError(string.Format("播放失败: {0}", ex.Message));
             }
-            WindowUtil.ShowBubbleMessage("正在调用默认播放器...", AlertLevel.RUN);
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = fullPath,
-                UseShellExecute = true
-            });
         }
 
         /// <summary>
-        /// 收藏
+        /// 收藏 (点击切换收藏状态, 直接提交目标状态给服务端)
         /// </summary>
-        private void OnStar()
+        private async void OnStar()
         {
-            var nStar = _Tan8SheetsRepo.UpdateStar(Id);
-            Star = Convert.ToByte(nStar);
+            try
+            {
+                var newStar = Star == 0;
+                await _SheetClient.UpdateStarAsync(Id, newStar);
+                Star = Convert.ToByte(newStar);
+            }
+            catch (Exception ex)
+            {
+                WindowUtil.ShowBubbleError(string.Format("收藏操作失败: {0}", ex.Message));
+            }
         }
 
         /// <summary>
@@ -197,8 +229,17 @@ namespace AcgnuX.Source.ViewModel
             BackgroundWorker worker = sender as BackgroundWorker;
             worker.ReportProgress(5, "读取乐谱信息");
             //获取原始名称
-            var tan8Sheet = _Tan8SheetsRepo.FindById(Id);
-            if (string.IsNullOrEmpty(tan8Sheet.Name))
+            Tan8Sheet sheetInfo;
+            try
+            {
+                sheetInfo = _SheetClient.FindByIdAsync(Id).GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                worker.ReportProgress(5, "获取乐谱信息失败: " + ex.Message);
+                return;
+            }
+            if (sheetInfo == null || string.IsNullOrEmpty(sheetInfo.Name))
             {
                 worker.ReportProgress(5, "乐谱信息有误");
                 return;
@@ -239,7 +280,7 @@ namespace AcgnuX.Source.ViewModel
                 worker.ReportProgress(nowProgress, string.Format("正在转换第{0}张乐谱, 共{1}张", i + 1, totalPage));
                 var pageFileName = string.Format("page.{0}.png", i);
                 Bitmap rawImg = (Bitmap)Bitmap.FromFile(Path.Combine(fullPath, pageFileName));
-                Bitmap bmp = Tan8SheetMaskUtil.CreateIegalTan8Sheet(rawImg, tan8Sheet.Name, i + 1, totalPage, false);
+                Bitmap bmp = SheetMaskUtil.CreateIegalSheet(rawImg, sheetInfo.Name, i + 1, totalPage, false);
                 bmp.Save(Path.Combine(fullPath, ApplicationConstant.SHARE_TEMP_FOLDER_NAME, i + ApplicationConstant.DEFAULT_SHEET_PAGE_FORMAT), ImageFormat.Png);
                 bmp.Dispose();
             }
@@ -326,15 +367,17 @@ namespace AcgnuX.Source.ViewModel
         /// <summary>
         /// 重命名乐谱命令
         /// </summary>
-        private void OnUpdateSheetName()
+        private async void OnUpdateSheetName()
         {
-            var result = _Tan8SheetsRepo.UpdateName(Id, Name);
-            if (!result.success)
+            try
             {
-                WindowUtil.ShowBubbleError(result.message);
-                return;
+                await _SheetClient.UpdateNameAsync(Id, Name);
+                WindowUtil.ShowBubbleInfo("名称已更改");
             }
-            WindowUtil.ShowBubbleInfo("名称已更改");
+            catch (Exception ex)
+            {
+                WindowUtil.ShowBubbleError(string.Format("重命名失败: {0}", ex.Message));
+            }
         }
     }
 }

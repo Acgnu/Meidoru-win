@@ -31,23 +31,26 @@ namespace AcgnuX.Controls
         private static void OnIsShowPropertyChange(DependencyObject obj, DependencyPropertyChangedEventArgs args)
         {
             var bubbleTip = obj as BubbleTip;
-            var IsShow = (bool)args.NewValue;
-            if (IsShow)
+            var isShow = (bool)args.NewValue;
+            if (isShow)
             {
                 bubbleTip.Visibility = Visibility.Visible;
-                var _fadeInAnimation = (DoubleAnimation)bubbleTip.FindResource("FadeInAnimation");
-                bubbleTip.BeginAnimation(UIElement.OpacityProperty, _fadeInAnimation);
+                //独立动画实例, 避免共享资源导致 Completed 事件累积
+                var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(100));
+                bubbleTip.BeginAnimation(UIElement.OpacityProperty, fadeIn);
             }
             else
             {
-                var _fadeOutAnimation = (DoubleAnimation)bubbleTip.FindResource("FadeOutAnimation");
-                _fadeOutAnimation.Completed += (sender, e) =>
+                var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(300));
+                fadeOut.Completed += (sender, e) =>
                 {
                     bubbleTip.Visibility = Visibility.Collapsed;
-                    var vm = bubbleTip.DataContext as BubbleTipViewModel;
-                    vm.AnimationEndAction?.Invoke();
+                    if (bubbleTip.DataContext is BubbleTipViewModel vm)
+                    {
+                        vm.AnimationEndAction?.Invoke();
+                    }
                 };
-                bubbleTip.BeginAnimation(UIElement.OpacityProperty, _fadeOutAnimation);
+                bubbleTip.BeginAnimation(UIElement.OpacityProperty, fadeOut);
             }
         }
     }

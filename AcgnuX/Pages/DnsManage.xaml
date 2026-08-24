@@ -49,6 +49,6 @@
                 </DataGrid>
             </Grid>
         </Border>
-        <lc:BusyIndicator IsBusy="{Binding IsBusy}" />
+        <lc:BusyIndicator IsBusy="{Binding IsBusy}" CancelCommand="{Binding CancelCommand}" />
     </Grid>
 </Page>

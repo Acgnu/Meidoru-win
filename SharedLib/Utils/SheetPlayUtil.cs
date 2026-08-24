@@ -1,11 +1,13 @@
 ﻿using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace SharedLib.Utils
 {
     /// <summary>
     /// flash 播放工具
     /// </summary>
-    public class Tan8PlayUtil
+    public class SheetPlayUtil
     {
         /// <summary>
         /// FlashPlayer.exe 执行时信任的swf配置目录
@@ -48,7 +50,7 @@ namespace SharedLib.Utils
         //}
 
         /// <summary>
-        /// 根据乐谱id打开弹琴吧播放器
+        /// 根据乐谱id打开播放器
         /// </summary>
         /// <param name="ypid">乐谱ID</param>
         /// <param name="version">1 使用 flash播放器, 2 使用v2版exe播放器</param>
@@ -65,7 +67,7 @@ namespace SharedLib.Utils
                 {
                     FileName = Path.Combine(Environment.CurrentDirectory, "Assets", "flash", "flashplayer.exe"),
                     WindowStyle = isHide ? ProcessWindowStyle.Hidden : ProcessWindowStyle.Normal,//关键代码
-                    Arguments = Path.Combine(Environment.CurrentDirectory, "Assets", "flash", "fuckTan8", "Main.swf?id=" + ypid),
+                    Arguments = Path.Combine(Environment.CurrentDirectory, "Assets", "flash", "sheet-player", "Main.swf?id=" + ypid),
                 });
             }
             else if (version == 2)
@@ -183,5 +185,112 @@ namespace SharedLib.Utils
             FileUtil.SaveStringToFile(trustContent, trustFolderPath, mFlashTrustFileName);
             _CheckedTrustFile = true;
         }
+
+
+
+        // The shared secret salt embedded byte-by-byte in getURL (ebp-288..ebp-272).
+        const string Secret = "flabh_yt-2014_s_s";
+
+        const string UrlFormat =
+            "http://www.77music.com/flash_get_yp_info.php?ypid={0}&sccode={1}&r1={2}&r2={3}&input=123";
+
+        // ---- Park-Miller minimal-standard LCG (multiplier 16807, modulus 2^31-1),
+        // ---- implemented with Schrage's trick, exactly as in the decompiled code.
+        // ---- Returns the new random value (already normalized to [0, 2^31-1))
+        // ---- and updates `seed` to it.
+        private static int NextRand(ref int seed)
+        {
+            const int Q = 127773;
+            const int R = 2836;       // = 16807 - (16807/127773)*127773 ... used in Schrage
+            const int A = 16807;
+
+            int hi = seed / Q;
+            int rem = seed - hi * Q;            // seed mod Q
+            int t = hi * R;
+            int val = rem * A - t;              // Schrage result, may be negative
+            val = (val >= 0) ? val : val + 2147483647;
+            if (val == 0) val = 123459876;      // mirror the C code's zero guard
+            seed = val;
+            return val;
+        }
+
+        // Generate the per-call nonce (r1, r2) from a seed, the way getURL does.
+        private static void GenerateNonce(int seed, out int r1, out int r2)
+        {
+            if (seed == 0) seed = 123459876;    // getSecsSetMS()==0 fallback
+            int first = NextRand(ref seed);     // -> r1
+            int second = NextRand(ref seed);    // -> r2
+            r1 = (first & 0x7FFFFFFF) % 10000;
+            r2 = (second & 0x7FFFFFFF) % 10000;
+        }
+
+        // sccode = lowercase hex of MD5( sprintf("%d%d%s%d", r2, ypid, Secret, r1) )
+        public static string ComputeSccode(int ypid, int r1, int r2)
+        {
+            string preimage = $"{r2}{ypid}{Secret}{r1}";
+            using (var md5 = MD5.Create())
+            {
+                byte[] digest = md5.ComputeHash(Encoding.UTF8.GetBytes(preimage));
+                var sb = new StringBuilder(digest.Length * 2);
+                foreach (byte b in digest)
+                    sb.Append(b.ToString("x2"));
+                return sb.ToString();
+            }
+        }
+
+        private static string BuildUrl(int ypid, int r1, int r2, string sccode)
+        {
+            return string.Format(UrlFormat, ypid, sccode, r1, r2);
+        }
+
+        //public static void Main(string[] args)
+        //{
+        //    if (args.Length == 0)
+        //    {
+        //        return SelfTest() ? 0 : 1;
+        //    }
+
+        //    if (args.Length == 3 &&
+        //        int.TryParse(args[0], out int y) &&
+        //        int.TryParse(args[1], out int a) &&
+        //        int.TryParse(args[2], out int b))
+        //    {
+        //        int ypid = y, r1 = a, r2 = b;
+        //        string sccode = ComputeSccode(ypid, r1, r2);
+        //        Console.WriteLine("ypid   = " + ypid);
+        //        Console.WriteLine("r1,r2  = " + r1 + "," + r2);
+        //        Console.WriteLine("sccode = " + sccode);
+        //        Console.WriteLine("url    = " + BuildUrl(ypid, r1, r2, sccode));
+        //        return 0;
+        //    }
+
+        //    if (args.Length == 3 && args[2] == "-rand" &&
+        //        int.TryParse(args[0], out int yp) &&
+        //        int.TryParse(args[1], out int sd))
+        //    {
+        //        GenerateNonce(sd, out int r1, out int r2);
+        //        string sccode = ComputeSccode(yp, r1, r2);
+        //        Console.WriteLine("seed   = " + sd);
+        //        Console.WriteLine("ypid   = " + yp);
+        //        Console.WriteLine("r1,r2  = " + r1 + "," + r2 + "  (from LCG)");
+        //        Console.WriteLine("sccode = " + sccode);
+        //        Console.WriteLine("url    = " + BuildUrl(yp, r1, r2, sccode));
+        //        return 0;
+        //    }
+
+        //    Console.WriteLine("Usage:");
+        //    Console.WriteLine("  geturl_verify                -> self-test");
+        //    Console.WriteLine("  geturl_verify <ypid> <r1> <r2>");
+        //    Console.WriteLine("  geturl_verify <ypid> <seed> -rand");
+        //    return 1;
+        //}
+
+
+
+
+
+
+
+
     }
 }

@@ -4,9 +4,9 @@ using System.Runtime.Serialization;
 namespace AcgnuX.Source.Bussiness.Constants
 {
     /// <summary>
-    /// tan8曲谱下载结果
+    /// 曲谱下载结果
     /// </summary>
-    public enum Tan8SheetDownloadResult
+    public enum SheetDownloadResult
     {
         [EnumMember]
         [Description("成功")]

@@ -1,8 +1,7 @@
 ﻿using AcgnuX.Properties;
+using AcgnuX.SheetDownloader;
 using AcgnuX.Source.Bussiness.Constants;
 using AcgnuX.Source.Bussiness.Data;
-using AcgnuX.Source.Taskx;
-using AcgnuX.Source.Taskx.Http;
 using AcgnuX.Source.Utils;
 using AcgnuX.Source.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
@@ -61,21 +60,19 @@ namespace AcgnuX
                 .AddSingleton<AppSecretKeyRepo, AppSecretKeyRepo>()
                 .AddSingleton<ContactRepo, ContactRepo>()
                 .AddSingleton<MediaSyncConfigRepo, MediaSyncConfigRepo>()
-                .AddSingleton<Tan8SheetCrawlRecordRepo, Tan8SheetCrawlRecordRepo>()
-                .AddSingleton<Tan8SheetCrawlTaskRepo, Tan8SheetCrawlTaskRepo>()
-                .AddSingleton<Tan8SheetsRepo, Tan8SheetsRepo>()
+                .AddSingleton<SheetDownloadRecordClient>(_ => new SheetDownloadRecordClient(() => Settings.Default.SheetDownloaderServer))
+                .AddSingleton<SheetClient>(_ => new SheetClient(() => Settings.Default.SheetDownloaderServer))
+                .AddSingleton<SheetDownloadEventClient>(_ => new SheetDownloadEventClient(() => Settings.Default.SheetDownloaderServer))
+                .AddSingleton<SheetDownloadClient>(_ => new SheetDownloadClient(() => Settings.Default.SheetDownloaderServer))
 
                 //需要单例的组件
-                .AddSingleton<HttpWebServer, HttpWebServer>()
-                .AddSingleton<ProxyFactoryV2, ProxyFactoryV2>()
 
                 //viewmodel
                 .AddTransient<MainWindowViewModel>()
                 .AddTransient<DnsManageViewModel>()
                 .AddTransient<PianoScoreDownloadRecordViewModel>()
-                .AddTransient<Tan8PlayerViewModel>()
                 .AddTransient<SettingsViewModel>()
-                .AddTransient<Tan8SheetReponsitoryViewModel>()
+                .AddTransient<SheetReponsitoryViewModel>()
                 .AddTransient<DeviceSyncViewModel>()
                 .AddTransient<DeviceSyncPathConfigDialogViewModel>()
                 .AddTransient<ContactManageViewModel>()

@@ -3,21 +3,15 @@
 namespace AcgnuX.WindowX.Dialog
 {
     /// <summary>
-    /// 添加弹琴吧曲谱窗口
+    /// 添加乐谱平台曲谱窗口
     /// </summary>
     public partial class AddSinglePianoScoreDialog : BaseDialog
     {
         #region binding
-        //乐谱ID
+        //乐谱ID (支持逗号分隔多个)
         public string Ypid { get; set; }
-        //是否自动下载
-        public bool AutoDownload { get; set; }
-        //是否使用代理
-        public bool UseProxy { get; set; } = true;
         //乐谱名称
         public string SheetName { get; set; }
-        //下载任务数
-        public int? TaskNum { get; set; }
         #endregion
 
         public AddSinglePianoScoreDialog()
@@ -31,7 +25,6 @@ namespace AcgnuX.WindowX.Dialog
         /// </summary>
         private void OnConfirmClick(object sender, RoutedEventArgs e)
         {
-            if (null == TaskNum) TaskNum = 5;
             AnimateClose((s, a) => DialogResult = true);
         }
     }

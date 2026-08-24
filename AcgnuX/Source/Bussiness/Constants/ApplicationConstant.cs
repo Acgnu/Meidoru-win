@@ -31,8 +31,8 @@ namespace AcgnuX.Source.Bussiness.Constants
         public readonly static string DB_INIT_FILE = "init.sql";
 
         #region MVVM消息
-        //单个tan8乐谱下载完成消息
-        //public static readonly string TAN8_DOWNLOAD_COMPLETE = "tan8_sheet_download_complete";
+        //单个乐谱下载完成消息
+        //public static readonly string SHEET_DOWNLOAD_COMPLETE = "sheet_download_complete";
         #endregion
 
         //默认的乐谱图标

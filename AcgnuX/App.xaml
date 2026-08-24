@@ -30,7 +30,7 @@
                 <ResourceDictionary Source="/Styles/ProgressBarStyle.xaml" />
 
                 <!--UserControl-->
-                <ResourceDictionary Source="/Styles/UserControlTan8SheetStyle.xaml" />
+                <ResourceDictionary Source="/Styles/UserControlSheetStyle.xaml" />
                 <ResourceDictionary Source="/Styles/UserControlContactStyle.xaml" />
                 <ResourceDictionary Source="/Styles/UserControlDeviceSyncStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>

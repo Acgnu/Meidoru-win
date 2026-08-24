@@ -1,4 +1,4 @@
-﻿<Page x:Class="AcgnuX.Pages.Tan8SheetReponsitory"
+<Page x:Class="AcgnuX.Pages.SheetReponsitory"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -54,7 +54,7 @@
                 <!--无数据图标-->
                 <Path Grid.Row="1" Style="{StaticResource EmptyDataIndicatorStyle}" 
                       Data="{StaticResource Icon_EmptySearchResult}"
-                      Visibility="{Binding IsEmpty, Converter={StaticResource FrameworkBooleanToVisibileConverter}}"/>
+                      Visibility="{Binding IsEmptyShown, Converter={StaticResource FrameworkBooleanToVisibileConverter}}"/>
                 <!--ListBox-->
                 <ListBox
                         VirtualizingPanel.IsContainerVirtualizable="True"
@@ -67,6 +67,7 @@
                         Style="{StaticResource DataListStyle}"
                         MouseRightButtonUp="OnDeleteClick"
                         KeyDown="OnSheetListBoxKeyDown"
+                        ScrollViewer.ScrollChanged="OnSheetListScrollChanged"
                         ItemContainerStyle="{StaticResource PianoScoreListBoxItemContainerStyle}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -88,6 +89,6 @@
                 </ListBox>
             </Grid>
         </Border>
-        <lc:BusyIndicator IsBusy="{Binding IsBusy}" />
+        <lc:BusyIndicator IsBusy="{Binding IsBusy}" CancelCommand="{Binding CancelCommand}" />
     </Grid>
 </Page>

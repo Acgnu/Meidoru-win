@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media.Animation;
 
 namespace AcgnuX.Controls
@@ -46,6 +47,22 @@ namespace AcgnuX.Controls
              typeof(bool),
              typeof(BusyIndicator),
              new PropertyMetadata(false, OnIsBusyPropertyChange));
+
+        /// <summary>
+        /// 取消当前操作的命令 (为空时停止按钮隐藏)
+        /// </summary>
+        public ICommand CancelCommand
+        {
+            get { return (ICommand)GetValue(CancelCommandProperty); }
+            set { SetValue(CancelCommandProperty, value); }
+        }
+
+        public static readonly DependencyProperty CancelCommandProperty =
+            DependencyProperty.Register(
+                nameof(CancelCommand),
+                typeof(ICommand),
+                typeof(BusyIndicator),
+                new PropertyMetadata(null));
 
         public BusyIndicator()
         {

@@ -3,10 +3,10 @@
     /// <summary>
     /// 曲谱下载记录
     /// </summary>
-    public class Tan8SheetDownloadRecord
+    public class SheetDownloadRecordItem
     {
-        //记录id
-        public int Id { get; set; }
+        //记录id (后端为 int64 时间戳, 超出 int32 范围)
+        public long Id { get; set; }
         //下载的乐谱id
         public int Ypid { get; set; }
         //乐谱名称

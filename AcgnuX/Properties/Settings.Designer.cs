@@ -86,12 +86,12 @@ namespace AcgnuX.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
-        public string HttpProxyAddress {
+        public string SheetDownloaderServer {
             get {
-                return ((string)(this["HttpProxyAddress"]));
+                return ((string)(this["SheetDownloaderServer"]));
             }
             set {
-                this["HttpProxyAddress"] = value;
+                this["SheetDownloaderServer"] = value;
             }
         }
     }

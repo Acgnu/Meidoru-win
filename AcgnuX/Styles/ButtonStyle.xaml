@@ -172,29 +172,18 @@
         <Setter Property="Opacity" Value="0.5" />
     </Style>
 
-    <!--按钮样式 乐谱下载记录界面用到 -->
-    <Style TargetType="Button" x:Key="AddFloatButtonTriggerStyle" BasedOn="{StaticResource RefreshFloatButtonStyle}">
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding ButtonStep}" Value="1">
-                <Setter Property="Visibility" Value="Visible" />
-            </DataTrigger>
-        </Style.Triggers>
+    <!--乐谱下载记录界面: 新增下载任务按钮 (常驻, 位于自动下载按钮正上方)-->
+    <Style TargetType="Button" x:Key="AddFloatButtonStyle" BasedOn="{StaticResource RefreshFloatButtonStyle}">
+        <Setter Property="Margin" Value="0 0 5 65" />
     </Style>
-    <Style TargetType="Button" x:Key="ContinueFloatButtonTriggerStyle" BasedOn="{StaticResource RefreshFloatButtonStyle}">
-        <Setter Property="Visibility" Value="Collapsed" />
+    <!--乐谱下载记录界面: 开始/停止自动下载按钮 (常驻, 样式随 AutoDownload 状态切换)-->
+    <Style TargetType="Button" x:Key="AutoDownloadFloatButtonStyle" BasedOn="{StaticResource RefreshFloatButtonStyle}">
+        <!--开始下载状态沿用原"继续下载"按钮样式 (默认背景), 停止下载状态沿用原"停止下载"按钮样式 (橙红背景)-->
+        <Setter Property="ToolTip" Value="开始自动下载" />
         <Style.Triggers>
-            <DataTrigger Binding="{Binding ButtonStep}" Value="2">
-                <Setter Property="Visibility" Value="Visible" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
-    <Style TargetType="Button" x:Key="StopFloatButtonTriggerStyle" BasedOn="{StaticResource RefreshFloatButtonStyle}">
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Setter Property="Background" Value="OrangeRed" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding ButtonStep}" Value="3">
-                <Setter Property="Visibility" Value="Visible" />
+            <DataTrigger Binding="{Binding AutoDownload}" Value="True">
+                <Setter Property="Background" Value="OrangeRed" />
+                <Setter Property="ToolTip" Value="停止自动下载" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

@@ -6,17 +6,6 @@
              xmlns:local="clr-namespace:AcgnuX.Controls"
              xmlns:dv="clr-namespace:AcgnuX.Source.ViewModel.Design"
              mc:Ignorable="d">
-    <UserControl.Resources>
-        <DoubleAnimation x:Key="FadeOutAnimation"
-                             From="1" To="0" 
-                             Duration="0:0:0.3">
-        </DoubleAnimation>
-        <DoubleAnimation x:Key="FadeInAnimation"
-                            From="0" To="1" 
-                            Duration="0:0:0.1">
-        </DoubleAnimation>
-    </UserControl.Resources>
-
     <!--<Border CornerRadius="3" Padding="20 7" BorderThickness="1" d:DataContext="{d:DesignData Source=../Source/ViewModel/DesignData/BubbleTipDesignViewData.xaml}" >-->
     <Border CornerRadius="3" Padding="20 7" BorderThickness="1" d:DataContext="{d:DesignInstance {x:Type dv:BubbleTipDesignModel}, IsDesignTimeCreatable=True}" >
         <Border.Style>

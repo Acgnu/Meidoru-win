@@ -1,17 +1,15 @@
-﻿using AcgnuX.Source.Bussiness.Constants;
-using AcgnuX.Source.Bussiness.Data;
+﻿using AcgnuX.SheetDownloader;
+using AcgnuX.Source.Bussiness.Constants;
 using AcgnuX.Source.Model;
 using AcgnuX.Source.Utils;
 using AcgnuX.Utils;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
-using CommunityToolkit.Mvvm.Messaging.Messages;
 using SharedLib.Utils;
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Data;
+using System.Windows;
 using System.Windows.Input;
 
 namespace AcgnuX.Source.ViewModel
@@ -24,525 +22,353 @@ namespace AcgnuX.Source.ViewModel
         //正在下载任务列表
         public ObservableCollection<SheetItemDownloadViewModel> DownloadingData { get; set; } = new ObservableCollection<SheetItemDownloadViewModel>();
         //历史纪录列表数据对象
-        public ObservableCollection<Tan8SheetDownloadRecord> DownloadRecordList { get; set; } = new ObservableCollection<Tan8SheetDownloadRecord>();
+        public ObservableCollection<SheetDownloadRecordItem> DownloadRecordList { get; set; } = new ObservableCollection<SheetDownloadRecordItem>();
         //筛选框对象
         public ObservableCollection<PianoScoreDownloadRecordFilterBox> FilterBoxList { get; set; } = new ObservableCollection<PianoScoreDownloadRecordFilterBox>()
         {
-            new PianoScoreDownloadRecordFilterBox(EnumLoader.GetDesc(Tan8SheetDownloadResult.SUCCESS), Convert.ToByte(Tan8SheetDownloadResult.SUCCESS)),
-            new PianoScoreDownloadRecordFilterBox(EnumLoader.GetDesc(Tan8SheetDownloadResult.PLAYER_NO_RESPONSE), Convert.ToByte(Tan8SheetDownloadResult.PLAYER_NO_RESPONSE)),
-            new PianoScoreDownloadRecordFilterBox(EnumLoader.GetDesc(Tan8SheetDownloadResult.PIANO_SCORE_NOT_EXSITS), Convert.ToByte(Tan8SheetDownloadResult.PIANO_SCORE_NOT_EXSITS)),
-            new PianoScoreDownloadRecordFilterBox(EnumLoader.GetDesc(Tan8SheetDownloadResult.PIANO_SCORE_DOWNLOAD_FAIL), Convert.ToByte(Tan8SheetDownloadResult.PIANO_SCORE_DOWNLOAD_FAIL)),
-            new PianoScoreDownloadRecordFilterBox(EnumLoader.GetDesc(Tan8SheetDownloadResult.PLAY_FILE_DOWNLOAD_FAIL), Convert.ToByte(Tan8SheetDownloadResult.PLAY_FILE_DOWNLOAD_FAIL))
+            new PianoScoreDownloadRecordFilterBox(EnumLoader.GetDesc(SheetDownloadResult.SUCCESS), Convert.ToByte(SheetDownloadResult.SUCCESS)),
+            new PianoScoreDownloadRecordFilterBox(EnumLoader.GetDesc(SheetDownloadResult.PLAYER_NO_RESPONSE), Convert.ToByte(SheetDownloadResult.PLAYER_NO_RESPONSE)),
+            new PianoScoreDownloadRecordFilterBox(EnumLoader.GetDesc(SheetDownloadResult.PIANO_SCORE_NOT_EXSITS), Convert.ToByte(SheetDownloadResult.PIANO_SCORE_NOT_EXSITS)),
+            new PianoScoreDownloadRecordFilterBox(EnumLoader.GetDesc(SheetDownloadResult.PIANO_SCORE_DOWNLOAD_FAIL), Convert.ToByte(SheetDownloadResult.PIANO_SCORE_DOWNLOAD_FAIL)),
+            new PianoScoreDownloadRecordFilterBox(EnumLoader.GetDesc(SheetDownloadResult.PLAY_FILE_DOWNLOAD_FAIL), Convert.ToByte(SheetDownloadResult.PLAY_FILE_DOWNLOAD_FAIL))
         };
 
         //删除条目
-        public ICommand OnDeleteKeyCommand { get; set; }
+        public IAsyncRelayCommand<IList> OnDeleteKeyCommand { get; }
         //复制增长id
-        public ICommand OnCopyIncrIdCommand { get; set; }
-        //中止下载命令
-        public ICommand OnStopDownloadCommand { get; set; }
-        //继续下载命令
-        public ICommand OnContinueDownloadCommand { get; set; }
+        public IAsyncRelayCommand<SheetDownloadRecordItem> OnCopyIncrIdCommand { get; }
+        //开始/停止自动下载命令
+        public IAsyncRelayCommand OnStartStopAutoDownloadCommand { get; }
+        //加载下载历史记录命令
+        public IAsyncRelayCommand LoadCommand { get; }
+        //加载系统配置命令
+        public IAsyncRelayCommand LoadConfigCommand { get; }
+        //添加批量下载任务命令
+        public IAsyncRelayCommand<SheetDownloadTaskArg> AddDownloadCommand { get; }
+        //取消当前操作命令 (由遮罩停止按钮触发)
+        public ICommand CancelCommand { get; }
 
-        private readonly Tan8SheetsRepo _Tan8SheetRepo;
-        private readonly Tan8SheetCrawlRecordRepo _Tan8SheetCrawlRecordRepo;
-        private readonly Tan8SheetCrawlTaskRepo _SheetCrawlTaskRepo;
+        //是否有操作进行中 (仅查询下载记录驱动遮罩, SSE/配置/删除等不触发)
+        public bool IsBusy => LoadCommand.IsRunning;
 
-        #region 下载
-        //下载任务管理器
-        private readonly BackgroundWorker _DownloadTaskWorker = new BackgroundWorker
-        {
-            WorkerReportsProgress = true,
-            WorkerSupportsCancellation = true
-        };
-        //下载列表是否为空
-        //public bool IsDownloadListEmpty { get { if (IsInDesignMode) return false; return DownloadingData.Count == 0; }}
-        //private void NotifyIsDownloadListEmpty () { OnPropertyChanged(nameof(IsDownloadListEmpty)); }
-        //悬浮按钮展示阶段 1-点击新增, 2-点击继续, 3-点击停止
-        private int _STEP_ADD = 1, _STEP_CONTINUE = 2, _STEP_STOP = 3;
-        public int ButtonStep
-        {
-            get
-            {
-                //if (IsInDesignMode) return _STEP_STOP;
-                if (_DownloadTaskWorker.IsBusy) return _STEP_STOP;
-                if (DownloadingData.Count == 0) return _STEP_ADD;
-                return _STEP_CONTINUE;
-            }
-        }
-        private void NotifyButtonStep() { OnPropertyChanged(nameof(ButtonStep)); }
-        //允许最大的任务数量
-        private int _MaxTaskNum;
-        //已经下载完成的数量(包括成功/失败)
-        //private int _DownloadFinishNum = 0;
-        //当前正在进行中的任务数量
-        private int _CurTaskNum = 0;
-        //需要下载的任务列表
-        private readonly Queue<int> mTaskQueue = new Queue<int>();
-        //停止任务的委托
-        private event Action<ObservableCollection<SheetItemDownloadViewModel>> _StopBtnClickHandler;
-        #endregion
+        private readonly SheetClient _SheetClient;
+        private readonly SheetDownloadRecordClient _SheetDownloadRecordClient;
+        private readonly SheetDownloadEventClient _SheetEventClient;
+        private readonly SheetDownloadClient _SheetDownloadClient;
+        //当前操作的取消令牌
+        private CancellationTokenSource _Cts;
 
-        //标识条件复选框是否初始化完成
-        //private bool IsCheckBoxInited = false;
+        //自动下载开关状态 (来自后端配置)
+        private bool _AutoDownload;
+        public bool AutoDownload { get => _AutoDownload; set => SetProperty(ref _AutoDownload, value); }
 
         public PianoScoreDownloadRecordViewModel(
-            Tan8SheetsRepo tan8SheetsRepo,
-            Tan8SheetCrawlRecordRepo tan8SheetCrawlRecordRepo,
-            Tan8SheetCrawlTaskRepo tan8SheetCrawlTaskRepo)
+            SheetClient sheetClient,
+            SheetDownloadRecordClient sheetDownloadRecordClient,
+            SheetDownloadEventClient sheetDownloadEventClient,
+            SheetDownloadClient sheetDownloadClient)
         {
-            this._Tan8SheetRepo = tan8SheetsRepo;
-            this._Tan8SheetCrawlRecordRepo = tan8SheetCrawlRecordRepo;
-            this._SheetCrawlTaskRepo = tan8SheetCrawlTaskRepo;
+            this._SheetClient = sheetClient;
+            this._SheetDownloadRecordClient = sheetDownloadRecordClient;
+            this._SheetEventClient = sheetDownloadEventClient;
+            this._SheetDownloadClient = sheetDownloadClient;
 
-            OnDeleteKeyCommand = new RelayCommand<IList>(OnDelete);
-            OnCopyIncrIdCommand = new RelayCommand<Tan8SheetDownloadRecord>(OnCopyIncrYpid);
-            OnStopDownloadCommand = new RelayCommand(OnStopDownload);
-            OnContinueDownloadCommand = new RelayCommand(OnContinueDownload);
+            OnDeleteKeyCommand = new AsyncRelayCommand<IList>(OnDeleteAsync);
+            OnStartStopAutoDownloadCommand = new AsyncRelayCommand(OnStartStopAutoDownloadAsync);
+            OnCopyIncrIdCommand = new AsyncRelayCommand<SheetDownloadRecordItem>(OnCopyIncrYpidAsync);
+            LoadCommand = new AsyncRelayCommand(LoadAsync);
+            LoadConfigCommand = new AsyncRelayCommand(LoadConfigAsync);
+            AddDownloadCommand = new AsyncRelayCommand<SheetDownloadTaskArg>(AddDownloadAsync);
+            CancelCommand = new RelayCommand(() => _Cts?.Cancel());
+
+            //命令执行状态变化时同步遮罩显示 (仅查询下载记录)
+            LoadCommand.PropertyChanged += OnCommandRunningChanged;
             //IsCheckBoxInited = true;
-
-            //乐谱下载队列任务
-            _DownloadTaskWorker.DoWork += new DoWorkEventHandler(DoDownloadTaskCreate);
-            _DownloadTaskWorker.ProgressChanged += new ProgressChangedEventHandler(ReportDownloadTaskCreateProgress);
-            _DownloadTaskWorker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(DownloadTaskCreateComplate);
-
-            /**
-            if(IsInDesignMode)
-            {
-                //设计模式填充虚拟数据
-                for(int i = 0; i < 3; i++)
-                {
-                    DownloadingData.Add(new SheetItemDownloadViewModel
-                    {
-                        Id = i,
-                        Name = "模拟" + i,
-                        Progress = 50,
-                        ProgressText = "正在干饭..."
-                    });
-                }
-            }
-            **/
         }
 
         /// <summary>
-        /// 查询
+        /// 命令 IsRunning 变化时通知遮罩
         /// </summary>
-        public void Load()
+        private void OnCommandRunningChanged(object sender, PropertyChangedEventArgs e)
         {
-            List<int> codes = new List<int>();
+            if (e.PropertyName == nameof(IAsyncRelayCommand.IsRunning))
+            {
+                OnPropertyChanged(nameof(IsBusy));
+            }
+        }
+
+        /// <summary>
+        /// 新建取消令牌 (取消上一次未完成操作, 返回当前操作的 token)
+        /// </summary>
+        private CancellationToken CreateCancellationToken()
+        {
+            _Cts?.Cancel();
+            _Cts = new CancellationTokenSource();
+            return _Cts.Token;
+        }
+
+        /// <summary>
+        /// 开始监听下载任务事件 (SSE)
+        /// </summary>
+        public void StartEventListening()
+        {
+            _SheetEventClient.EventReceived -= OnSheetEventReceived;
+            _SheetEventClient.EventReceived += OnSheetEventReceived;
+            _SheetEventClient.Start();
+        }
+
+        /// <summary>
+        /// 停止监听下载任务事件并解除订阅
+        /// </summary>
+        public void StopEventListening()
+        {
+            _SheetEventClient.Stop();
+            _SheetEventClient.EventReceived -= OnSheetEventReceived;
+        }
+
+        /// <summary>
+        /// 加载系统配置, 同步自动下载开关状态
+        /// </summary>
+        public async Task LoadConfigAsync()
+        {
+            try
+            {
+                var config = await _SheetDownloadClient.GetConfigAsync();
+                AutoDownload = config?.AutoDownload ?? false;
+            }
+            catch (OperationCanceledException)
+            {
+                //用户点击停止, 静默处理
+            }
+            catch (Exception ex)
+            {
+                WindowUtil.ShowBubbleError(string.Format("获取下载服务配置失败: {0}", ex.Message));
+            }
+        }
+
+        /// <summary>
+        /// 开始/停止自动下载
+        /// </summary>
+        private async Task OnStartStopAutoDownloadAsync()
+        {
+            try
+            {
+                var newState = !AutoDownload;
+                var result = await _SheetDownloadClient.SetAutoDownloadAsync(newState);
+                AutoDownload = result?.AutoDownload ?? newState;
+                WindowUtil.ShowBubbleInfo(AutoDownload ? "已开启自动下载" : "已停止自动下载");
+            }
+            catch (OperationCanceledException)
+            {
+                //用户点击停止, 静默处理
+            }
+            catch (Exception ex)
+            {
+                WindowUtil.ShowBubbleError(string.Format("切换自动下载失败: {0}", ex.Message));
+            }
+        }
+
+        /// <summary>
+        /// 从当前乐谱ID开始自动下载 (修改自动下载起点)
+        /// </summary>
+        /// <param name="record">右键选中的下载记录</param>
+        private async Task OnCopyIncrYpidAsync(SheetDownloadRecordItem record)
+        {
+            if (record == null) return;
+            try
+            {
+                //从当前记录的下一个 ID 开始
+                var nextYpid = (long)record.Ypid + 1;
+                var result = await _SheetDownloadClient.SetNextYpidAsync(nextYpid);
+                WindowUtil.ShowBubbleInfo(string.Format("自动下载起点已设置为: {0}", result?.NextYpid ?? nextYpid));
+            }
+            catch (OperationCanceledException)
+            {
+                //用户点击停止, 静默处理
+            }
+            catch (Exception ex)
+            {
+                WindowUtil.ShowBubbleError(string.Format("设置自动下载起点失败: {0}", ex.Message));
+            }
+        }
+
+        /// <summary>
+        /// SSE 事件回调 (后台线程触发, marshal 到 UI 线程处理)
+        /// </summary>
+        private void OnSheetEventReceived(SheetSseEventArgs e)
+        {
+            Application.Current.Dispatcher.BeginInvoke((Action)(() => HandleSheetEvent(e)));
+        }
+
+        /// <summary>
+        /// 处理 SSE 事件 (UI 线程)
+        /// </summary>
+        private void HandleSheetEvent(SheetSseEventArgs e)
+        {
+            switch (e.Type)
+            {
+                case SheetSseEventType.Snapshot:
+                    //全量快照: 替换正在下载列表
+                    DownloadingData.Clear();
+                    e.Tasks?.ForEach(t => DownloadingData.Add(SheetItemDownloadViewModel.CreateFromTask(t)));
+                    break;
+                case SheetSseEventType.Update:
+                    //增量更新: 按 ypid 合并
+                    var needRefreshRecord = false;
+                    e.Tasks?.ForEach(t =>
+                    {
+                        var exist = DownloadingData.FirstOrDefault(x => x.Id == (int)t.Ypid);
+                        if (exist != null)
+                        {
+                            exist.UpdateFromTask(t);
+                        }
+                        else
+                        {
+                            DownloadingData.Add(SheetItemDownloadViewModel.CreateFromTask(t));
+                        }
+                        //任务进入终态, 历史记录可能已写入
+                        if (t.Status == "completed" || t.Status == "error" || t.Status == "cancelled")
+                        {
+                            needRefreshRecord = true;
+                        }
+                    });
+                    if (needRefreshRecord) _ = LoadAsync();
+                    break;
+                case SheetSseEventType.Remove:
+                    //任务被移除
+                    e.RemovedYpids?.ForEach(ypid =>
+                    {
+                        var item = DownloadingData.FirstOrDefault(x => x.Id == (int)ypid);
+                        if (item != null) DownloadingData.Remove(item);
+                    });
+                    //活动任务清理后静默刷新历史记录 (不触发遮罩)
+                    _ = LoadAsync();
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// 查询下载历史记录
+        /// </summary>
+        public async Task LoadAsync()
+        {
+            var cancellationToken = CreateCancellationToken();
+            var codes = new List<int>();
             foreach (var item in FilterBoxList)
             {
                 if (item.IsChecked)
                     codes.Add(item.Value);
             }
-            var data = _Tan8SheetCrawlRecordRepo.Find(codes);
-            DownloadRecordList.Clear();
-            if (!DataUtil.IsEmptyCollection(data))
+            try
             {
+                var data = new List<SheetDownloadRecordItem>();
+                //旧逻辑: 无筛选条件时不查询
+                if (!DataUtil.IsEmptyCollection(codes))
+                {
+                    var result = await _SheetDownloadRecordClient.FindAsync(codes, cancellationToken);
+                    if (!DataUtil.IsEmptyCollection(result?.Records))
+                    {
+                        data = result.Records.Select(e => new SheetDownloadRecordItem
+                        {
+                            Id = e.Id,
+                            Ypid = e.Ypid,
+                            Name = e.Name,
+                            Create_time = e.CreateTime,
+                            Result = e.Result
+                        }).ToList();
+                    }
+                }
+                DownloadRecordList.Clear();
                 data.ForEach(e => DownloadRecordList.Add(e));
             }
-            if (DownloadingData.Count == 0)
+            catch (OperationCanceledException)
             {
-                var queueTaskData = _SheetCrawlTaskRepo.FindAllTaskYpid();
-                if (!DataUtil.IsEmptyCollection(queueTaskData))
-                {
-                    foreach (var ypid in queueTaskData)
-                    {
-                        var taskItem = CreateTaskViewInstance(new Tan8SheetCrawlArg
-                        {
-                            Ypid = ypid,
-                            IsQueueTask = true
-                        });
-                        DownloadingData.Insert(0, taskItem);
-                        //NotifyIsDownloadListEmpty();
-                        NotifyButtonStep();
-                    }
-                }
+                //用户点击停止, 静默处理
             }
-        }
-
-        #region 命令事件
-        /// <summary>
-        /// 继续下载命令
-        /// </summary>
-        private void OnContinueDownload()
-        {
-            if (DownloadingData.Count == 0)
+            catch (Exception ex)
             {
-                NotifyButtonStep();
-                return;
-            }
-            TriggerTan8DownLoadTask(new Tan8SheetCrawlArg()
-            {
-                UseProxy = true,
-                TaskNum = 1
-            });
-        }
-
-        /// <summary>
-        /// 发送停止下载消息
-        /// </summary>
-        private void OnStopDownload()
-        {
-            if (_DownloadTaskWorker.IsBusy)
-            {
-                /**
-                //如果有正在下载但是还没下载完的乐谱, 在停止时存入下次优先下载的列表中
-                foreach (var item in DownloadingData)
-                {
-                    var sheetComplete = _Tan8SheetRepo.FindById(item.Id);
-                    if (null == sheetComplete)
-                    {
-                        _SheetCrawlTaskRepo.AddNew(item.Id);
-                    }
-                }
-                **/
-                _StopBtnClickHandler?.Invoke(DownloadingData);
-                //NotifyIsDownloadListEmpty();
-                _DownloadTaskWorker.CancelAsync();
+                DownloadRecordList.Clear();
+                WindowUtil.ShowBubbleError(string.Format("查询下载记录失败: {0}", ex.Message));
             }
         }
 
         /// <summary>
         /// 删除乐谱下载记录
         /// </summary>
-        private void OnDelete(IList selectedList)
+        private async Task OnDeleteAsync(IList selectedList)
         {
-            //System.Windows.Controls.SelectedItemCollection
-            List<int> selectedIds = new List<int>();
-            while (selectedList.Count > 0)
+            if (DataUtil.IsEmptyCollection(selectedList)) return;
+            //先拷贝选中的记录id, 避免遍历中集合变化
+            var selectedIds = new List<long>();
+            foreach (var item in selectedList)
             {
-                var vm = selectedList[0] as Tan8SheetDownloadRecord;
-                selectedIds.Add(vm.Id);
-                DownloadRecordList.Remove(vm);
+                if (item is SheetDownloadRecordItem vm)
+                {
+                    selectedIds.Add(vm.Id);
+                }
             }
-            _Tan8SheetCrawlRecordRepo.DelByIds(selectedIds);
-        }
-
-        /// <summary>
-        /// 以递增方式复制ID
-        /// </summary>
-        private void OnCopyIncrYpid(Tan8SheetDownloadRecord record)
-        {
-            //XamlUtil.SelectRow(DownloadRecordDataGrid, e);
-            if (null == record) return;
-            var arg = new Tan8SheetCrawlArg()
+            try
             {
-                AutoDownload = true,
-                Ypid = record.Ypid + 1,
-                UseProxy = true,
-                IsQueueTask = false,
-                TaskNum = 5
-                //Ver = 2
-            };
-            TriggerTan8DownLoadTask(arg);
-        }
-        #endregion
-
-        #region 下载相关
-        /// <summary>
-        /// 新的乐谱下载完成事件
-        /// </summary>
-        /// <param name="newItem"></param>
-        public void OnSheetItemDownloadComplete(int newYpid, System.Windows.Controls.DataGrid dataGrid)
-        {
-            //从展示的列表中移除
-            var listDataItem = DownloadingData.Where(e => e.Id == newYpid).FirstOrDefault();
-            if (null != listDataItem)
-            {
-                DownloadingData.Remove(listDataItem);
-                NotifyButtonStep();
+                //批量删除记录 (后端 DELETE /api/records 支持一次传入多个 id)
+                await _SheetDownloadRecordClient.DeleteByIdsAsync(selectedIds);
+                //删除成功后从列表移除
+                foreach (var id in selectedIds)
+                {
+                    var vm = DownloadRecordList.FirstOrDefault(e => e.Id == id);
+                    if (vm != null) DownloadRecordList.Remove(vm);
+                }
             }
-            //NotifyIsDownloadListEmpty();
-            var record = _Tan8SheetCrawlRecordRepo.FindByYpid(newYpid);
-            if (null != record)
+            catch (OperationCanceledException)
             {
-                DownloadRecordList.Insert(0, record);
-                dataGrid.ScrollIntoView(record);
-                //删除抓取任务中的数据 (如果有)
-                _SheetCrawlTaskRepo.DelByYpid(newYpid);
+                //用户点击停止, 静默处理
+            }
+            catch (Exception ex)
+            {
+                WindowUtil.ShowBubbleError(string.Format("删除下载记录失败: {0}", ex.Message));
+                //失败后重新加载恢复列表
+                LoadCommand.Execute(null);
             }
         }
 
         /// <summary>
-        /// 下载弹8曲谱
-        /// 开启后台下载曲谱任务
+        /// 添加批量下载任务
         /// </summary>
-        /// <param name="crawlArg">曲谱对象</param>
-        /// <returns>公共函数返回结果</returns>
-        public void TriggerTan8DownLoadTask(Tan8SheetCrawlArg crawlArg)
+        /// <param name="arg">下载任务参数</param>
+        private async Task AddDownloadAsync(SheetDownloadTaskArg arg)
         {
-            if (_DownloadTaskWorker.IsBusy)
+            if (arg == null || DataUtil.IsEmptyCollection(arg.Ypids)) return;
+            try
             {
-                //如果有正在执行的任务, 取消并提醒稍后重试
-                _DownloadTaskWorker.CancelAsync();
-                WindowUtil.ShowBubbleWarn("任务取消中, 稍后重试");
-                return;
+                //单下载与批量统一返回 {added, count, skipped}, count 即成功数量
+                var result = await _SheetDownloadClient.AddDownloadsAsync(arg.Ypids, arg.YpName);
+                var addedCount = result?.Count ?? 0;
+                //提示已添加数量, 正在下载列表由 SSE 自动更新
+                WindowUtil.ShowBubbleInfo(string.Format("已添加 {0} 个下载任务", addedCount));
             }
-            //校验基本参数
-            if (null == crawlArg.Ypid)
+            catch (OperationCanceledException)
             {
-                //如果有待重新下载的任务, 优先下载
-                var taskYpids = _SheetCrawlTaskRepo.FindAllTaskYpid();
-                mTaskQueue.Clear();
-                taskYpids.ForEach(e => mTaskQueue.Enqueue(e));
-                var lastYpid = 1;
-                if (mTaskQueue.Count > 0)
-                {
-                    crawlArg.IsQueueTask = true;
-                    lastYpid = mTaskQueue.Dequeue();
-                }
-                else
-                {
-                    var recordLastYpid = _Tan8SheetCrawlRecordRepo.FindLastCrawlYpid();
-                    if (recordLastYpid > 0)
-                    {
-                        lastYpid = recordLastYpid + 1;
-                    }
-                }
-                crawlArg.Ypid = lastYpid;
-                crawlArg.AutoDownload = true;
+                //用户点击停止, 静默处理
             }
-
-            //重设下载完成数量
-            //_DownloadFinishNum = 0;
-            _CurTaskNum = 0;
-            _MaxTaskNum = crawlArg.TaskNum;
-            //开启下载任务
-            _DownloadTaskWorker.RunWorkerAsync(crawlArg);
-            NotifyButtonStep();
-        }
-
-        /// <summary>
-        /// 执行下载管理任务分发
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void DoDownloadTaskCreate(object sender, DoWorkEventArgs e)
-        {
-            var crawlArg = e.Argument as Tan8SheetCrawlArg;
-            bool waiting = false;
-            //任务未中断则一直循环
-            while (!_DownloadTaskWorker.CancellationPending)
+            catch (Exception ex)
             {
-                //检查任务数量
-                if (_CurTaskNum >= _MaxTaskNum)
-                {
-                    //如果超过最大任务数, 等待之后再继续执行
-                    Thread.Sleep(100);
-                    continue;
-                }
-                //waiting = true表明已经有正在下载的任务, 且不是自动下载任务, Count == 0表明下载已经完成, 因此分发任务完成
-                //如果是自动下载任务,  waiting不会=true
-                if (waiting == true)
-                {
-                    if (_CurTaskNum > 0)
-                    {
-                        //如果任务未完成, 则继续等待
-                        Thread.Sleep(100);
-                        continue;
-                    }
-                    return;
-                }
-                //检查曲谱是否存在于数据库
-                var isYpExist = _Tan8SheetRepo.IsYpidExist(crawlArg.Ypid.GetValueOrDefault());
-                //存在直接下一个
-                if (isYpExist)
-                {
-                    if (crawlArg.IsQueueTask)
-                    {
-                        //如果存在而且是队列任务, 则发送进度通知界面删除下载项和队列
-                        _DownloadTaskWorker.ReportProgress(0, new Tan8SheetCrawlArg
-                        {
-                            Ypid = crawlArg.Ypid,
-                            IsQueueTask = crawlArg.IsQueueTask
-                        });
-                    }
-                    if (crawlArg.AutoDownload)
-                    {
-                        //检查任务是否中断
-                        if (_DownloadTaskWorker.CancellationPending) break;
-                        SetNextDownloadYpid(crawlArg);
-                        continue;
-                    }
-                    return;
-                }
-                //检查任务是否中断
-                if (_DownloadTaskWorker.CancellationPending) break;
-                //创建并添加到乐谱列表
-                _DownloadTaskWorker.ReportProgress(0, new Tan8SheetCrawlArg
-                {
-                    Ypid = crawlArg.Ypid,
-                    Name = crawlArg.Name,
-                    UseProxy = crawlArg.UseProxy,
-                    AutoDownload = crawlArg.AutoDownload,
-                    IsQueueTask = crawlArg.IsQueueTask
-                    //Ver = crawlArg.Ver
-                });
-                Interlocked.Increment(ref _CurTaskNum);
-                //检查任务是否中断
-                //if (_DownloadTaskWorker.CancellationPending) break;
-                //打开播放器, 触发主动下载
-                Tan8PlayUtil.ExePlayById(crawlArg.Ypid.GetValueOrDefault(), 1, true);
-                //如果不是自动下载, 则不增长下一个需要下载的ID, 直接循环等待子任务完成
-                if (!crawlArg.AutoDownload || (crawlArg.IsQueueTask && DataUtil.IsEmptyCollection(mTaskQueue)))
-                {
-                    waiting = true;
-                    continue;
-                }
-                //设置下一个需要下载的乐谱ID
-                SetNextDownloadYpid(crawlArg);
-            }
-            //e.Result = ;
-        }
-
-        /// <summary>
-        /// 下载任务总进度
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void ReportDownloadTaskCreateProgress(object sender, ProgressChangedEventArgs e)
-        {
-            var crawlArg = e.UserState as Tan8SheetCrawlArg;
-            var existsEl = DownloadingData.Where(el => el.Id == crawlArg.Ypid.GetValueOrDefault()).FirstOrDefault();
-            //如果是队列任务, 那么此时下载列表里应该已经存在创建好的view对象, 只需更新部分信息即可
-            if (crawlArg.IsQueueTask && existsEl != null)
-            {
-                var dbSheet = _Tan8SheetRepo.FindById(existsEl.Id);
-                if (dbSheet != null)
-                {
-                    //如果乐谱已存在, 则删除队列数据并从下载列表移除
-                    _SheetCrawlTaskRepo.DelByYpid(existsEl.Id);
-                    DownloadingData.Remove(existsEl);
-                    NotifyButtonStep();
-                }
-                else
-                {
-                    existsEl.AutoDownload = crawlArg.AutoDownload;
-                }
-            }
-            else
-            {
-                //创建一个新的item, 开启下载任务
-                var taskSheetItem = CreateTaskViewInstance(crawlArg);
-                DownloadingData.Insert(0, taskSheetItem);
-                //NotifyIsDownloadListEmpty();
+                WindowUtil.ShowBubbleError(string.Format("添加下载任务失败: {0}", ex.Message));
             }
         }
+    }
 
-        /// <summary>
-        /// 创建下载任务项目
-        /// </summary>
-        /// <param name="crawlArg"></param>
-        /// <returns></returns>
-        private SheetItemDownloadViewModel CreateTaskViewInstance(Tan8SheetCrawlArg crawlArg)
+    /// <summary>
+    /// 批量下载任务参数
+    /// </summary>
+    public class SheetDownloadTaskArg
+    {
+        public List<int> Ypids { get; set; }
+        public string YpName { get; set; }
+
+        public SheetDownloadTaskArg(List<int> ypids, string ypName)
         {
-            var taskItemInstance = new SheetItemDownloadViewModel()
-            {
-                Name = string.IsNullOrEmpty(crawlArg.Name) ? string.Format("新乐谱任务 [{0}]", crawlArg.Ypid.GetValueOrDefault()) : crawlArg.Name,
-                IsTempName = string.IsNullOrEmpty(crawlArg.Name),
-                Id = crawlArg.Ypid.GetValueOrDefault(),
-                UseProxy = crawlArg.UseProxy,
-                IsWorking = true,
-                ProgressText = "等待中...",
-                AutoDownload = crawlArg.AutoDownload,
-                //单个乐谱下载完成事件
-                DownloadFinishAction = OnSheetItemDownloadCompleteNotify
-            };
-            _StopBtnClickHandler += new Action<ObservableCollection<SheetItemDownloadViewModel>>(taskItemInstance.OnStopDownloadEvent);
-            return taskItemInstance;
+            Ypids = ypids;
+            YpName = ypName;
         }
-
-        /// <summary>
-        /// 返回下一个需要下载的乐谱ID
-        /// 如果是重新下载, 返回下一个需要重新下载的任务, 如果没有了需要重新下载的, 则返回0
-        /// 如果不是重新下载, 返回递增的任务ID
-        /// </summary>
-        /// <param name="crawlArg"></param>
-        private void SetNextDownloadYpid(Tan8SheetCrawlArg crawlArg)
-        {
-            if (crawlArg.IsQueueTask)
-            {
-                //取下一个ID时, 删除上一个ID
-                //_SheetCrawlTaskRepo.DelByYpid(crawlArg.Ypid.GetValueOrDefault());
-                if (DataUtil.IsEmptyCollection(mTaskQueue) && _CurTaskNum == 0)
-                {
-                    OnStopDownload();
-                    return;
-                }
-                if (mTaskQueue.Count > 0)
-                {
-                    crawlArg.Ypid = mTaskQueue.Dequeue();
-                }
-                return;
-            }
-            crawlArg.Ypid++;
-        }
-
-        /// <summary>
-        /// 分发批量下载任务
-        /// </summary>
-        /// <param name="crawlArg"></param>
-        public void DoDownloadTaskDispatche(Tan8SheetCrawlArg crawlArg)
-        {
-            var ypid = crawlArg.Ypid.GetValueOrDefault();
-            var taskSheetItem = DownloadingData.Where(e => e.Id.Equals(ypid)).FirstOrDefault();
-            if (null == taskSheetItem || taskSheetItem.IsWorking == false)
-            {
-                var isHideStarted = Tan8PlayUtil.IsHideStarted(ypid);
-                if (isHideStarted != null && isHideStarted.GetValueOrDefault())
-                {
-                    //如果是隐藏启动(即以下载为目的的启动), 找不到目标下载项, 可能是在重启Flash播放器的过程中停止下载了, 需要关闭
-                    Tan8PlayUtil.Exit(ypid);
-                }
-                if (null != taskSheetItem)
-                {
-                    //可能在播放器启动之前就终止了任务, 此时需要通过完成事件移除下载列表的项目
-                    taskSheetItem.DownloadFinishAction?.Invoke(taskSheetItem.Id);
-                }
-                return;
-            }
-            taskSheetItem.Ver = crawlArg.Ver;
-            taskSheetItem.SheetUrl = crawlArg.SheetUrl;
-            taskSheetItem.DownLoadTan8MusicV2Task();
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void DownloadTaskCreateComplate(object sender, RunWorkerCompletedEventArgs e)
-        {
-            //清理资源
-            //_DownloadSheetItems.ForEach(item =>
-            //{
-            //    if (ListData.Contains(item))
-            //        ListData.Remove(item);
-            //});
-            //_DownloadSheetItems.Clear();
-            //提示结果
-            //if (!string.IsNullOrEmpty((string)e.Result))
-            //{
-
-            //}
-            WindowUtil.ShowBubbleInfo("停止任务中, 正在下载的乐谱将继续完成下载");
-            NotifyButtonStep();
-        }
-
-        /// <summary>
-        /// 单个乐谱下载完成触发事件
-        /// </summary>
-        /// <param name="ypid"></param>
-        private void OnSheetItemDownloadCompleteNotify(int ypid)
-        {
-            //增加数量, 每完成一个子任务, 完成数量+1
-            //Interlocked.Increment(ref _DownloadFinishNum);
-            Interlocked.Decrement(ref _CurTaskNum);
-            //发送下载完成通知
-            WeakReferenceMessenger.Default.Send(new ValueChangedMessage<int>(ypid));
-        }
-        #endregion
     }
 
 

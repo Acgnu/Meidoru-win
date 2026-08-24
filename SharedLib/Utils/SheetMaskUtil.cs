@@ -2,22 +2,22 @@
 
 namespace SharedLib.Utils
 {
-    public class Tan8SheetMaskUtil
+    public class SheetMaskUtil
     {
         /// <summary>
-        /// 将弹琴吧原始曲谱图片去除水印
+        /// 将乐谱平台原始曲谱图片去除水印
         /// </summary>
         /// <param name="bmp"></param>
         /// <returns></returns>
-        public static Bitmap CreateIegalTan8Sheet(Bitmap bmp, string title, int curPage, int totalPage, bool addImgMark)
+        public static Bitmap CreateIegalSheet(Bitmap bmp, string title, int curPage, int totalPage, bool addImgMark)
         {
             if (curPage == 1)
             {
-                return CreateIegalTan8SheetForPreviewPage(bmp, title, curPage, totalPage, addImgMark);
+                return CreateIegalSheetForPreviewPage(bmp, title, curPage, totalPage, addImgMark);
             }
             else
             {
-                return CreateIegalTan8SheetForContentPage(bmp, curPage, totalPage);
+                return CreateIegalSheetForContentPage(bmp, curPage, totalPage);
             }
         }
 
@@ -28,7 +28,7 @@ namespace SharedLib.Utils
         /// <param name="curPage"></param>
         /// <param name="totalPage"></param>
         /// <returns></returns>
-        private static Bitmap CreateIegalTan8SheetForContentPage(Bitmap bmp, int curPage, int totalPage)
+        private static Bitmap CreateIegalSheetForContentPage(Bitmap bmp, int curPage, int totalPage)
         {
             int Height = bmp.Height;
             int Width = bmp.Width;
@@ -85,7 +85,7 @@ namespace SharedLib.Utils
         /// <param name="curPage"></param>
         /// <param name="totalPage"></param>
         /// <returns></returns>
-        private static Bitmap CreateIegalTan8SheetForPreviewPage(Bitmap bmp, string title, int curPage, int totalPage, bool addImgMark)
+        private static Bitmap CreateIegalSheetForPreviewPage(Bitmap bmp, string title, int curPage, int totalPage, bool addImgMark)
         {
             int Height = bmp.Height;
             int Width = bmp.Width;

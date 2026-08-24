@@ -1,4 +1,4 @@
-using AcgnuX.Pages;
+﻿using AcgnuX.Pages;
 using AcgnuX.Properties;
 using AcgnuX.Source.Model;
 using AcgnuX.Source.Utils;
@@ -71,8 +71,8 @@ namespace AcgnuX.Source.ViewModel
                     {
                         //�������֪ͨ
                         //AppNotificationManager.Uninstall();
-                        //�˳�Tan8������
-                        Tan8PlayUtil.ExitAll();
+                        //退出播放器
+                        SheetPlayUtil.ExitAll();
                         //�˳�����
                         Environment.Exit(0);
                     });
@@ -137,7 +137,7 @@ namespace AcgnuX.Source.ViewModel
             navMenus = new ObservableCollection<NavMenu>()
             {
                 new NavMenu() { name = "云解析", pageType = typeof(DnsManage), icon=(Geometry)Application.Current.FindResource("Icon_Paperclip") },
-                new NavMenu() { name = "乐谱库",pageType = typeof( Tan8SheetReponsitory), icon=(Geometry)Application.Current.FindResource("Icon_Book") },
+                new NavMenu() { name = "乐谱库",pageType = typeof( SheetReponsitory), icon=(Geometry)Application.Current.FindResource("Icon_Book") },
                 new NavMenu() { name = "爪机同步",pageType =typeof ( MobileDeviceControl), icon=(Geometry)Application.Current.FindResource("Icon_Cloud") },
                 new NavMenu() { name = "联系人",pageType =typeof ( ContactManage), icon=(Geometry)Application.Current.FindResource("Icon_ContactBoox") }
             };

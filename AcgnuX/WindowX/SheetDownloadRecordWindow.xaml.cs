@@ -12,16 +12,16 @@ using System.Windows.Input;
 namespace AcgnuX.WindowX
 {
     /// <summary>
-    /// Tan8DownloadRecordWindow.xaml 的交互逻辑
+    /// SheetDownloadRecordWindow.xaml 的交互逻辑
     /// </summary>
-    public partial class Tan8DownloadManageWindow : BaseDialog
+    public partial class SheetDownloadManageWindow : BaseDialog
     {
         /// <summary>
         /// 控件数据源
         /// </summary>
         public PianoScoreDownloadRecordViewModel ContentDataContext { get; }
 
-        public Tan8DownloadManageWindow()
+        public SheetDownloadManageWindow()
         {
             InitializeComponent();
             DataContext = this;
@@ -31,7 +31,7 @@ namespace AcgnuX.WindowX
             {
                 Dispatcher.BeginInvoke((Action)delegate ()
                 {
-                    ContentDataContext.OnSheetItemDownloadComplete(m.Value, DownloadRecordDataGrid);
+                    //ContentDataContext.OnSheetItemDownloadComplete(m.Value, DownloadRecordDataGrid);
                 });
             });
         }
@@ -44,7 +44,21 @@ namespace AcgnuX.WindowX
         private void OnWindowLoaded(object sender, RoutedEventArgs e)
         {
             //加载曲谱下载记录
-            ContentDataContext.Load();
+            ContentDataContext.LoadCommand.Execute(null);
+            //加载系统配置 (自动下载开关状态)
+            ContentDataContext.LoadConfigCommand.Execute(null);
+            //开始监听下载任务事件 (SSE)
+            ContentDataContext.StartEventListening();
+        }
+
+        /// <summary>
+        /// 窗口关闭, 停止监听并解除事件订阅
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void OnWindowClosed(object sender, EventArgs e)
+        {
+            ContentDataContext.StopEventListening();
         }
 
         /// <summary>
@@ -67,7 +81,7 @@ namespace AcgnuX.WindowX
         /// <param name="e"></param>
         private void OnFilterBoxCheckedChange(object sender, RoutedEventArgs e)
         {
-            ContentDataContext.Load();
+            ContentDataContext.LoadCommand.Execute(null);
         }
 
         /// <summary>
@@ -77,31 +91,41 @@ namespace AcgnuX.WindowX
         /// <param name="e"></param>
         private void OnAddNewClick(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrEmpty(Settings.Default.DBFilePath))
-            {
-                WindowUtil.ShowBubbleError("答应我, 先去配置数据库");
-                return;
-            }
             var dialog = new AddSinglePianoScoreDialog()
             {
                 Owner = this
             };
             if (dialog.ShowDialog().GetValueOrDefault())
             {
-                int? ypid = null;
-                if (!string.IsNullOrEmpty(dialog.Ypid) && DataUtil.IsNum(dialog.Ypid))
+                //解析逗号分隔的多个乐谱ID
+                var ypids = ParseYpids(dialog.Ypid);
+                if (DataUtil.IsEmptyCollection(ypids))
                 {
-                    ypid = Convert.ToInt32(dialog.Ypid);
+                    WindowUtil.ShowBubbleError("请输入有效的乐谱ID");
+                    return;
                 }
-                ContentDataContext.TriggerTan8DownLoadTask(new Source.Model.Tan8SheetCrawlArg
-                {
-                    Name = dialog.SheetName,
-                    AutoDownload = dialog.AutoDownload,
-                    UseProxy = dialog.UseProxy,
-                    Ypid = ypid,
-                    TaskNum = dialog.TaskNum.GetValueOrDefault()
-                });
+                ContentDataContext.AddDownloadCommand.Execute(new SheetDownloadTaskArg(ypids, dialog.SheetName));
             }
+        }
+
+        /// <summary>
+        /// 解析用户输入的乐谱ID (支持逗号分隔, 忽略非法项)
+        /// </summary>
+        /// <param name="ypidInput"></param>
+        /// <returns></returns>
+        private List<int> ParseYpids(string ypidInput)
+        {
+            var result = new List<int>();
+            if (string.IsNullOrWhiteSpace(ypidInput)) return result;
+            foreach (var part in ypidInput.Split(','))
+            {
+                var trimmed = part.Trim();
+                if (DataUtil.IsNum(trimmed) && int.TryParse(trimmed, out var ypid))
+                {
+                    result.Add(ypid);
+                }
+            }
+            return result;
         }
 
         /// <summary>

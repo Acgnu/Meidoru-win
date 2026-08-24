@@ -460,7 +460,7 @@ namespace PatchTool
                                     var sufId = "(" + pianoScore.Ypid + ")";
                                     var titleName = pianoScore.Name.EndsWith(sufId) ? pianoScore.Name.Substring(0, pianoScore.Name.Length - sufId.Length) : pianoScore.Name;
                                     Bitmap rawImg = (Bitmap)Bitmap.FromFile(sheetFile);
-                                    Bitmap bmp = Tan8SheetMaskUtil.CreateIegalTan8Sheet(rawImg, titleName, 1, pianoScore.YpCount, true);
+                                    Bitmap bmp = SheetMaskUtil.CreateIegalSheet(rawImg, titleName, 1, pianoScore.YpCount, true);
                                     bmp.Save(Path.Combine(sheetDir, previewPicName), ImageFormat.Png);
                                     bmp.Dispose();
                                 }
@@ -675,7 +675,7 @@ namespace PatchTool
             foreach (var ypid in yp0Ypids)
             {
                 Console.WriteLine("正在检查: {0}, 剩余 {1}", ypid, yp0Ypids.Count - checkedNum++);
-                Tan8PlayUtil.ExePlayById(Convert.ToInt32(ypid), 2, false);
+                SheetPlayUtil.ExePlayById(Convert.ToInt32(ypid), 2, false);
 
                 var timeout = true;
                 for (var i = 0; i < 10; i++)
