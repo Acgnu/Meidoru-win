@@ -14,6 +14,7 @@ namespace AcgnuX.Source.ViewModel
         public string PcFolderPath { get; set; }
         //移动端目录路径
         public string MobileFolderPath { get; set; }
+        public AcgnuX.Source.DeviceSync.DeviceLocation? Location { get; set; }
         //电脑端文件列表
         public FileItemsListViewModel PcFileItems { get; set; }
         //移动端文件列表
@@ -43,7 +44,7 @@ namespace AcgnuX.Source.ViewModel
         /// <param name="e"></param>
         private void OnSyncButtonClick()
         {
-            IsBusy = true;
+            if (IsBusy) return;
             //var selected = (DeviceSyncListViewModel)((ListViewItem)DeviceSyncListView.ContainerFromElement(button)).Content;
             //将任务添加进队列
             DeviceSyncViewModel.AddItemToQueueAndStartTask(this);

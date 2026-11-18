@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
+    <WindowsSdkPackageVersion>10.0.22621.38</WindowsSdkPackageVersion>
+    <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\AcgnuX\AcgnuX.csproj" />
+    <EmbeddedResource Include="..\..\AcgnuX\Pages\MobileDeviceControl.xaml.cs" LogicalName="SyncPageCode" />
+    <EmbeddedResource Include="..\..\AcgnuX\Pages\MobileDeviceControl.xaml" LogicalName="SyncPageXaml" />
+  </ItemGroup>
+</Project>

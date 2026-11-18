@@ -6,7 +6,7 @@ namespace AcgnuX.Source.Utils
     public class MediaUtil
     {
         /// <summary>
-        /// 根据后缀名判断是否为支持的媒体文件类型, 用于读取MTP缩略图
+        /// 根据后缀名判断是否为支持的媒体文件类型
         /// </summary>
         /// <param name="fileName"></param>
         /// <returns></returns>

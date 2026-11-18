@@ -89,7 +89,7 @@
 
     <!--琴谱列表容器模板-->
     <ControlTemplate TargetType="{x:Type ListBox}" x:Key="PianoScoreListBoxTemplate">
-        <lc2:AnimatedScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0 5 0 0" CanContentScroll="True">
+        <lc2:AnimatedScrollViewer x:Name="PART_AnimatedScrollViewer" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0 5 0 0" CanContentScroll="True">
                <ItemsPresenter />
         </lc2:AnimatedScrollViewer>
     </ControlTemplate>

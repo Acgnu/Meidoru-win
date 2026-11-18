@@ -2,6 +2,7 @@
 using AcgnuX.SheetDownloader;
 using AcgnuX.Source.Bussiness.Constants;
 using AcgnuX.Source.Bussiness.Data;
+using AcgnuX.Source.DeviceSync;
 using AcgnuX.Source.Utils;
 using AcgnuX.Source.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
@@ -60,6 +61,9 @@ namespace AcgnuX
                 .AddSingleton<AppSecretKeyRepo, AppSecretKeyRepo>()
                 .AddSingleton<ContactRepo, ContactRepo>()
                 .AddSingleton<MediaSyncConfigRepo, MediaSyncConfigRepo>()
+                .AddSingleton<IAdbProcessRunner, AdbProcessRunner>()
+                .AddSingleton<IDeviceFileService, AdbDeviceService>()
+                .AddSingleton<DevicePreviewService>()
                 .AddSingleton<SheetDownloadRecordClient>(_ => new SheetDownloadRecordClient(() => Settings.Default.SheetDownloaderServer))
                 .AddSingleton<SheetClient>(_ => new SheetClient(() => Settings.Default.SheetDownloaderServer))
                 .AddSingleton<SheetDownloadEventClient>(_ => new SheetDownloadEventClient(() => Settings.Default.SheetDownloaderServer))

@@ -57,6 +57,7 @@
                       Visibility="{Binding IsEmptyShown, Converter={StaticResource FrameworkBooleanToVisibileConverter}}"/>
                 <!--ListBox-->
                 <ListBox
+                        x:Name="SheetListBox"
                         VirtualizingPanel.IsContainerVirtualizable="True"
                         VirtualizingPanel.IsVirtualizing="True"
                         VirtualizingPanel.ScrollUnit="Pixel"

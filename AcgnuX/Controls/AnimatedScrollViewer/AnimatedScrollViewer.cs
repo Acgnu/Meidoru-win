@@ -26,6 +26,17 @@ namespace AcgnuX.Controls.AnimatedScrollViewer
             DefaultStyleKeyProperty.OverrideMetadata(typeof(AnimatedScrollViewer), new FrameworkPropertyMetadata(typeof(AnimatedScrollViewer)));
         }
 
+        public void ScrollToTopImmediately()
+        {
+            ApplyTemplate();
+            SetCurrentValue(TargetVerticalOffsetProperty, 0.0);
+            // Changing the target starts an animation; remove it before applying the final offset.
+            BeginAnimation(VerticalScrollOffsetProperty, null);
+            SetCurrentValue(VerticalScrollOffsetProperty, 0.0);
+            _aniVerticalScrollBar?.SetCurrentValue(RangeBase.ValueProperty, 0.0);
+            ScrollToTop();
+        }
+
         #region ScrollViewer Override Methods
         public override void OnApplyTemplate()
         {

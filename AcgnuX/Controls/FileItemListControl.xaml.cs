@@ -1,49 +1,93 @@
-﻿using System.Windows.Controls;
+using AcgnuX.Source.ViewModel;
+using System.Collections.Specialized;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace AcgnuX.Controls
+namespace AcgnuX.Controls;
+
+public partial class FileItemListControl : UserControl
 {
-    /// <summary>
-    /// FileItemListControl.xaml 的交互逻辑
-    /// </summary>
-    public partial class FileItemListControl : UserControl
+    private readonly HashSet<FileItemViewModel> _attempted = [];
+    private CancellationTokenSource? _previewSequenceCancellation;
+    private FileItemsListViewModel? _items;
+    private bool _isLoadingPreviews;
+
+    public FileItemListControl()
     {
-        public FileItemListControl()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+        Loaded += (_, _) => StartPreviewLoading();
+        DataContextChanged += (_, _) => StartPreviewLoading();
+    }
 
-        private void PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    private void StartPreviewLoading()
+    {
+        if (!IsLoaded || DataContext is not FileItemsListViewModel items) return;
+        if (!ReferenceEquals(_items, items))
         {
-            //if (!e.Handled)
-            //{
-            //    e.Handled = true;
-            //    var eventArg = new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta);
-            //    eventArg.RoutedEvent = UIElement.MouseWheelEvent;
-            //    eventArg.Source = sender;
-            //    var parent = ((Control)sender).Parent as UIElement;
-            //    parent.RaiseEvent(eventArg);
-            //}
+            if (_items != null) _items.FileItems.CollectionChanged -= OnFileItemsChanged;
+            _items = items;
+            _items.FileItems.CollectionChanged += OnFileItemsChanged;
         }
+        _previewSequenceCancellation ??= new CancellationTokenSource();
+        _ = LoadPreviewsSequentiallyAsync(_previewSequenceCancellation.Token);
+    }
 
-        private void SubItemOnKeyDown(object sender, KeyEventArgs e)
-        {
-            //MessageBox.Show("abc");
-        }
+    private void OnFileItemsChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        StartPreviewLoading();
 
-        /// <summary>
-        /// 容器Border鼠标按下事件
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void OnFileItemPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private async Task LoadPreviewsSequentiallyAsync(CancellationToken token)
+    {
+        if (_isLoadingPreviews || _items == null) return;
+        _isLoadingPreviews = true;
+        try
         {
-            var container = sender as ContentControl;
-            var bd = VisualTreeHelper.GetChild(container, 0) as Border;
-            //设置为焦点, 方便其他地方跟踪按键输入事件
-            bd.Focus();
-            //e.Handled = true;  //不需要阻止, 会影响文件点击命令
+            for (var index = 0; index < _items.FileItems.Count; index++)
+            {
+                token.ThrowIfCancellationRequested();
+                var item = _items.FileItems[index];
+                if (item.PreviewImg != null || item.DeviceSyncViewModel == null ||
+                    item.ContentType == AcgnuX.Source.Bussiness.Constants.SyncContentType.OTHER ||
+                    _attempted.Contains(item)) continue;
+
+                while (item.DeviceSyncViewModel.HasActiveOperation)
+                    await Task.Delay(350, token);
+
+                using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+                try
+                {
+                    await item.DeviceSyncViewModel.LoadPreviewAsync(item, cancellation.Token);
+                    if (!cancellation.IsCancellationRequested && !item.DeviceSyncViewModel.HasActiveOperation)
+                        _attempted.Add(item);
+                }
+                catch (OperationCanceledException) when (!token.IsCancellationRequested)
+                {
+                }
+                catch (Exception)
+                {
+                    // A missing decoder or inaccessible media file keeps the existing type icon.
+                    _attempted.Add(item);
+                }
+            }
         }
+        catch (OperationCanceledException) { }
+        finally { _isLoadingPreviews = false; }
+    }
+
+    private void OnFileItemPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is ListBoxItem container && VisualTreeHelper.GetChildrenCount(container) > 0 &&
+            VisualTreeHelper.GetChild(container, 0) is Border border) border.Focus();
+    }
+
+    private void PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        // Leave wheel events to the page's original scroll viewer.
+    }
+
+    private void SubItemOnKeyDown(object sender, KeyEventArgs e)
+    {
+        // File commands remain bound to the focused border in the item template.
     }
 }

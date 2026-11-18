@@ -5,7 +5,7 @@
     /// </summary>
     public class DeviceSyncDesignViewModel : DeviceSyncViewModel
     {
-        public DeviceSyncDesignViewModel() : base(null)
+        public DeviceSyncDesignViewModel() : base(null, null!, null!)
         {
             ProgressText = "Design Progress Text";
             ProgressAlertLevel = Bussiness.Constants.AlertLevel.INFO;

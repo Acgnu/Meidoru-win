@@ -1,8 +1,10 @@
 ﻿using AcgnuX.Source.Bussiness.Constants;
+using AcgnuX.Controls.AnimatedScrollViewer;
 using AcgnuX.Source.ViewModel;
 using AcgnuX.WindowX;
 using AcgnuX.WindowX.Dialog;
 using Microsoft.Extensions.DependencyInjection;
+using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -20,13 +22,37 @@ namespace AcgnuX.Pages
         //view model
         public SheetReponsitoryViewModel ViewModel { get; }
 
+        private bool _IsResettingScroll;
 
         public SheetReponsitory()
         {
             InitializeComponent();
-            ViewModel = App.Current.Services.GetService<SheetReponsitoryViewModel>();
+            ViewModel = App.Current.Services.GetRequiredService<SheetReponsitoryViewModel>();
             DataContext = ViewModel;
+            ViewModel.ListData.CollectionChanged += OnSheetListDataChanged;
             //BindingOperations.EnableCollectionSynchronization(mPianoScoreList, mCollectLock);
+        }
+
+        private void OnSheetListDataChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action != NotifyCollectionChangedAction.Reset || _IsResettingScroll) return;
+
+            _IsResettingScroll = true;
+            // Wait for replacement items and bindings to be applied, without resetting on page appends.
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                try
+                {
+                    SheetListBox.ApplyTemplate();
+                    var scrollViewer = SheetListBox.Template.FindName("PART_AnimatedScrollViewer", SheetListBox) as AnimatedScrollViewer;
+                    scrollViewer?.ScrollToTopImmediately();
+                }
+                finally
+                {
+                    // ScrollToTop is queued; keep pagination blocked until its layout pass completes.
+                    Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => _IsResettingScroll = false));
+                }
+            }));
         }
 
         private void OnPageLoaded(object sender, RoutedEventArgs e)
@@ -83,7 +109,7 @@ namespace AcgnuX.Pages
         private void OnSheetListScrollChanged(object sender, ScrollChangedEventArgs e)
         {
             //内容自身高度变化(如加载更多导致)忽略, 避免循环触发
-            if (e.ExtentHeightChange != 0) return;
+            if (_IsResettingScroll || e.ExtentHeightChange != 0 || e.VerticalChange <= 0) return;
             if (e.OriginalSource is ScrollViewer scrollViewer
                 && scrollViewer.VerticalOffset + scrollViewer.ViewportHeight >= scrollViewer.ExtentHeight - 30)
             {

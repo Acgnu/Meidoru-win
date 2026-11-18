@@ -27,6 +27,17 @@ namespace AcgnuX.Source.Bussiness.Validation
             {
                 return new ValidationResult(false, "需要填写移动端目录");
             }
+            try
+            {
+                DeviceSync.DevicePath.NormalizeFolder((string)moblePath);
+                if (!System.IO.Path.IsPathFullyQualified((string)pcPath))
+                    return new ValidationResult(false, "电脑端目录必须是完整路径。");
+                System.IO.Path.GetFullPath((string)pcPath);
+            }
+            catch (Exception ex)
+            {
+                return new ValidationResult(false, ex.Message);
+            }
             return ValidationResult.ValidResult;
         }
     }

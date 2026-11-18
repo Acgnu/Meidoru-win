@@ -17,7 +17,8 @@ namespace AcgnuX.Pages
         public MobileDeviceControl()
         {
             InitializeComponent();
-            DataContext = App.Current.Services.GetService<DeviceSyncViewModel>();
+            DataContext = App.Current.Services.GetRequiredService<DeviceSyncViewModel>();
+            // Navigation keeps the cached page's sync session and queue alive.
         }
 
         /// <summary>
@@ -25,8 +26,9 @@ namespace AcgnuX.Pages
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="eventArgs"></param>
-        private void OnPageLoaded(object sender, System.Windows.RoutedEventArgs eventArgs)
+        private async void OnPageLoaded(object sender, System.Windows.RoutedEventArgs eventArgs)
         {
+            await ((DeviceSyncViewModel)DataContext).StartAsync();
             /**
             if (!mIsHookedUsb)
             {

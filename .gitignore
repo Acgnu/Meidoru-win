@@ -68,6 +68,9 @@ project.lock.json
 project.fragment.lock.json
 artifacts/
 
+# Local machine diagnostics and generated reports
+/diagnostics/
+
 # StyleCop
 StyleCopReport.xml
 
