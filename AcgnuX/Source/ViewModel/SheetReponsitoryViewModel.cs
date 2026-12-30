@@ -21,7 +21,18 @@ namespace AcgnuX.Source.ViewModel
         private SheetItemViewModel _SelectedListData;
         public SheetItemViewModel SelectedListData { get => _SelectedListData; set => SetProperty(ref _SelectedListData, value); }
         //是否有操作进行中 (加载/删除/自动翻页, 由命令/加载状态驱动, 用于显示系统遮罩Loading)
-        public bool IsBusy => OnRefreshCommand.IsRunning || DeleteCommand.IsRunning || IsLoadingMore;
+        public bool IsBusy => OnRefreshCommand.IsRunning || DeleteCommand.IsRunning || IsLoadingMore || _playbackCts != null;
+        private CancellationTokenSource? _playbackCts;
+        internal CancellationTokenSource? PlaybackCancellation
+        {
+            get => _playbackCts;
+            set
+            {
+                _playbackCts = value;
+                OnPropertyChanged(nameof(IsBusy));
+                OnPropertyChanged(nameof(IsEmptyShown));
+            }
+        }
         //是否没有数据
         public bool IsEmpty
         {
@@ -77,7 +88,7 @@ namespace AcgnuX.Source.ViewModel
             _SheetClient = sheetClient;
             OnRefreshCommand = new AsyncRelayCommand(LoadAsync);
             DeleteCommand = new AsyncRelayCommand<SheetItemViewModel>(DeleteItemAsync);
-            CancelCommand = new RelayCommand(() => _LoadCts?.Cancel());
+            CancelCommand = new RelayCommand(() => (_playbackCts ?? _LoadCts)?.Cancel());
             //命令执行状态变化时同步遮罩显示
             OnRefreshCommand.PropertyChanged += OnCommandRunningChanged;
             DeleteCommand.PropertyChanged += OnCommandRunningChanged;

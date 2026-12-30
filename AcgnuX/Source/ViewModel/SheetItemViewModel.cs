@@ -96,16 +96,24 @@ namespace AcgnuX.Source.ViewModel
         /// </summary>
         private async void OnCallItemPlay(SheetReponsitoryViewModel? sheetRepoViewModel)
         {
+            if (sheetRepoViewModel == null || sheetRepoViewModel.IsBusy) return;
+            using var playback = new CancellationTokenSource();
+            var token = playback.Token;
+            sheetRepoViewModel.PlaybackCancellation = playback;
             try
             {
-                var replayData = await _SheetClient.GetReplayForPlaybackAsync(Id);
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+                token.ThrowIfCancellationRequested();
+                var replayData = await _SheetClient.GetReplayForPlaybackAsync(Id, token);
+                token.ThrowIfCancellationRequested();
                 //手动选中行
                 sheetRepoViewModel.SelectedListData = this;
                 if (replayData.Replay == "sheetPlayer")
                 {
                     // sheetPlayer 的 version 不影响播放器选择。
-                    SheetPlayUtil.ExePlayById(Id, 1, false,
+                    using var player = SheetPlayUtil.StartPlayer(Id, 1, false,
                         Settings.Default.SheetPlayerDirectory, Settings.Default.SheetDownloaderServer);
+                    await WaitForPlayerAsync(player, token, "SheetPlayer");
                 }
                 else if (replayData.Replay == "77player")
                 {
@@ -120,7 +128,7 @@ namespace AcgnuX.Source.ViewModel
                         return;
                     }
                     SheetPlayUtil.Exit(Id);
-                    SheetPlayUtil.ExePlayById(Id, 2, false);
+                    await WaitForPlayerAsync(SheetPlayUtil.StartPlayer(Id, 2, false), token);
                 }
                 else if (replayData.Replay == "musicPlayer")
                 {
@@ -131,7 +139,7 @@ namespace AcgnuX.Source.ViewModel
                         return;
                     }
                     WindowUtil.ShowBubbleMessage("正在下载播放文件并调用默认播放器...", AlertLevel.RUN);
-                    var bytes = await _SheetClient.DownloadPlayFileAsync(replayData.PlayFile);
+                    var bytes = await _SheetClient.DownloadPlayFileAsync(replayData.PlayFile, token);
                     if (bytes == null || bytes.Length == 0)
                     {
                         WindowUtil.ShowBubbleError("下载播放文件失败, 请稍后重试");
@@ -142,15 +150,18 @@ namespace AcgnuX.Source.ViewModel
                     Directory.CreateDirectory(folder);
                     var fileName = Path.GetFileName(replayData.PlayFile) ?? ApplicationConstant.DEFAULT_SHEET_AUDIO_FILE;
                     var mp3Path = Path.Combine(folder, fileName);
-                    await File.WriteAllBytesAsync(mp3Path, bytes);
+                    await File.WriteAllBytesAsync(mp3Path, bytes, token);
+                    token.ThrowIfCancellationRequested();
                     try
                     {
-                        Process.Start(new ProcessStartInfo
+                        using var player = Process.Start(new ProcessStartInfo
                         {
                             FileName = mp3Path,
                             UseShellExecute = true
                         });
+                        await WaitForPlayerAsync(player, token, systemPlayer: true);
                     }
+                    catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
                     catch (Exception ex)
                     {
                         //系统未关联默认播放器等导致启动失败, 提示而不是崩溃
@@ -158,9 +169,51 @@ namespace AcgnuX.Source.ViewModel
                     }
                 }
             }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (Exception ex)
             {
                 WindowUtil.ShowBubbleError(string.Format("播放失败: {0}", ex.Message));
+            }
+            finally
+            {
+                sheetRepoViewModel.PlaybackCancellation = null;
+            }
+        }
+
+        private static async Task WaitForPlayerAsync(Process? player, CancellationToken token, string? singleInstanceName = null,
+            bool systemPlayer = false)
+        {
+            while (!token.IsCancellationRequested)
+            {
+                try
+                {
+                    player?.Refresh();
+                    if (systemPlayer && System.Windows.Application.Current.MainWindow?.IsActive == false) return;
+                    if (player == null || player.HasExited)
+                    {
+                        // Shell associations may hand playback to an existing application.
+                        if (singleInstanceName == null)
+                        {
+                            if (!systemPlayer) return;
+                        }
+                        else
+                        {
+                            var instances = Process.GetProcessesByName(singleInstanceName);
+                            try
+                            {
+                                if (instances.Length == 0 || instances.Any(p => p.MainWindowHandle != IntPtr.Zero)) return;
+                            }
+                            finally
+                            {
+                                foreach (var instance in instances) instance.Dispose();
+                            }
+                        }
+                    }
+                    else if (player.MainWindowHandle != IntPtr.Zero) return;
+                }
+                catch (InvalidOperationException) { return; }
+                catch (System.ComponentModel.Win32Exception) { return; }
+                await Task.Delay(100, token);
             }
         }
 

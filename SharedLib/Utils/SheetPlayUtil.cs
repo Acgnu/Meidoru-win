@@ -25,14 +25,17 @@ namespace SharedLib.Utils
         /// <param name="gateway">乐谱服务地址，原样传给 SheetPlayer</param>
         public static void ExePlayById(int ypid, int version, bool isHide, string? playerDirectory = null, string? gateway = null)
         {
+            var process = StartPlayer(ypid, version, isHide, playerDirectory, gateway);
+            if (version == 1) process.Dispose();
+        }
+
+        // The caller owns v1 handles. The process dictionary retains v2 handles for Exit.
+        public static Process StartPlayer(int ypid, int version, bool isHide, string? playerDirectory = null, string? gateway = null)
+        {
             var startInfo = CreatePlayerStartInfo(ypid, version, isHide, playerDirectory, gateway);
-            if (version == 1)
-            {
-                using var requestProcess = Process.Start(startInfo);
-                return;
-            }
-            var playerProcess = Process.Start(startInfo);
-            _PlayerProcessDictionary.Add(ypid, playerProcess);
+            var process = Process.Start(startInfo) ?? throw new InvalidOperationException("无法启动播放器");
+            if (version == 2) _PlayerProcessDictionary.Add(ypid, process);
+            return process;
         }
 
         public static ProcessStartInfo CreatePlayerStartInfo(int ypid, int version, bool isHide, string? playerDirectory = null, string? gateway = null)
