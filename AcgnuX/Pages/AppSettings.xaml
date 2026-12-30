@@ -37,6 +37,14 @@
             </DockPanel>
 
             <DockPanel Style="{StaticResource FormDockBaseStyle}">
+                <TextBlock Text="SheetPlayer 目录" Style="{StaticResource HintTextTextBlockStyle}" />
+                <Grid>
+                    <TextBox x:Name="TextBoxSheetPlayerDirectory" Style="{StaticResource TextBoxBase}" Text="{Binding SheetPlayerDirectory, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Path MouseLeftButtonDown="OnChoosePlayerFolder" Style="{StaticResource SettingsOpenFolderPathIcoStyle}"/>
+                </Grid>
+            </DockPanel>
+
+            <DockPanel Style="{StaticResource FormDockBaseStyle}">
                 <TextBlock Text="{x:Static res:Resources.S_DbFilePath}" Style="{StaticResource HintTextTextBlockStyle}" />
                 <Grid>
                     <TextBox x:Name="TextBoxDbFilePath" Style="{StaticResource TextBoxBase}" Text="{Binding DbFilePath}"/>

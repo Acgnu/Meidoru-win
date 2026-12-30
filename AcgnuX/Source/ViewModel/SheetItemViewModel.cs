@@ -35,9 +35,6 @@ namespace AcgnuX.Source.ViewModel
         //是否收藏
         private byte _Star;
         public byte Star { get => _Star; set => SetProperty(ref _Star, value); }
-        //是否热门
-        private bool _Hot;
-        public bool Hot { get => _Hot; set => SetProperty(ref _Hot, value); }
         //封面图
         private string _Cover;
         public string Cover { get => _Cover; set => SetProperty(ref _Cover, value); }
@@ -101,14 +98,29 @@ namespace AcgnuX.Source.ViewModel
         {
             try
             {
-                var replayData = await _SheetClient.GetReplayAsync(Id);
+                var replayData = await _SheetClient.GetReplayForPlaybackAsync(Id);
                 //手动选中行
                 sheetRepoViewModel.SelectedListData = this;
-                if (replayData.Replay == "77player")
+                if (replayData.Replay == "sheetPlayer")
                 {
-                    // 77player 播放器, version 区分播放文件格式(1=ypa2, 2=ypdx)
+                    // sheetPlayer 的 version 不影响播放器选择。
+                    SheetPlayUtil.ExePlayById(Id, 1, false,
+                        Settings.Default.SheetPlayerDirectory, Settings.Default.SheetDownloaderServer);
+                }
+                else if (replayData.Replay == "77player")
+                {
+                    if (replayData.Version == 1)
+                    {
+                        WindowUtil.ShowBubbleError("Flash 播放器已移除，无法使用旧版 Flash 播放入口");
+                        return;
+                    }
+                    if (replayData.Version != 2)
+                    {
+                        WindowUtil.ShowBubbleError("该乐谱没有可用的旧版播放器");
+                        return;
+                    }
                     SheetPlayUtil.Exit(Id);
-                    SheetPlayUtil.ExePlayById(Id, replayData.Version, false);
+                    SheetPlayUtil.ExePlayById(Id, 2, false);
                 }
                 else if (replayData.Replay == "musicPlayer")
                 {

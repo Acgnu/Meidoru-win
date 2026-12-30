@@ -26,6 +26,18 @@ namespace AcgnuX.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string SheetPlayerDirectory {
+            get {
+                return ((string)(this["SheetPlayerDirectory"]));
+            }
+            set {
+                this["SheetPlayerDirectory"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
         public string AccountFilePath {
             get {
                 return ((string)(this["AccountFilePath"]));

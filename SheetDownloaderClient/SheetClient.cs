@@ -17,9 +17,10 @@ namespace AcgnuX.SheetDownloader
         /// 创建客户端
         /// </summary>
         /// <param name="serverUrlProvider">服务地址提供者, 每次请求时调用以获取最新配置, 返回空表示未配置</param>
-        public SheetClient(Func<string> serverUrlProvider = null)
+        /// <param name="httpClient">可选 HTTP 客户端，用于自定义传输或离线检查</param>
+        public SheetClient(Func<string> serverUrlProvider = null, HttpClient? httpClient = null)
         {
-            _connection = new SheetApiConnection(serverUrlProvider);
+            _connection = new SheetApiConnection(serverUrlProvider, httpClient);
         }
 
         /// <summary>
@@ -65,11 +66,58 @@ namespace AcgnuX.SheetDownloader
         /// 后端按优先级判定: play.ypa2 / play.ypdx / play.mp3 / none
         /// </summary>
         /// <param name="id">乐谱 ypid</param>
-        /// <returns>播放器类型与版本(77player/musicPlayer/none)</returns>
+        /// <returns>播放器类型与版本(sheetPlayer/77player/musicPlayer/none)</returns>
         public async Task<SheetReplayData> GetReplayAsync(int id, CancellationToken cancellationToken = default)
         {
             var url = _connection.GetBaseUrl() + "/api/replay?ypid=" + id;
             return await _connection.SendAsync<SheetReplayData>(new HttpRequestMessage(HttpMethod.Get, url), cancellationToken);
+        }
+
+        /// <summary>
+        /// 仅根据 replay 判断：77player 的 version=2/3 转换一次，失败时回退到已有播放入口。
+        /// </summary>
+        public async Task<SheetReplayData> GetReplayForPlaybackAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var replay = await GetReplayAsync(id, cancellationToken);
+            var needsConversion = replay.Replay == "77player" && replay.Version is 2 or 3;
+            if (needsConversion)
+            {
+                var fallback = ((replay.Replay == "musicPlayer" && !string.IsNullOrWhiteSpace(replay.PlayFile))
+                    || (replay.Replay == "77player" && replay.Version == 2))
+                    ? replay : null;
+                try
+                {
+                    await ConvertAsync(id, cancellationToken);
+                    var convertedReplay = await GetReplayAsync(id, cancellationToken);
+                    if (convertedReplay == null
+                        || !(convertedReplay.Replay == "sheetPlayer"
+                            || (convertedReplay.Replay == "77player" && convertedReplay.Version is 1 or 2)
+                            || (convertedReplay.Replay == "musicPlayer" && !string.IsNullOrWhiteSpace(convertedReplay.PlayFile))))
+                    {
+                        throw new InvalidOperationException("转换后仍无可播放文件，本次播放已结束");
+                    }
+                    return convertedReplay;
+                }
+                catch (Exception ex) when (fallback != null && !cancellationToken.IsCancellationRequested
+                    && (ex is InvalidOperationException or HttpRequestException or System.Text.Json.JsonException or OperationCanceledException))
+                {
+                    return fallback;
+                }
+            }
+            return replay;
+        }
+
+        /// <summary>
+        /// 同步请求服务端转换播放文件，不自动重试。
+        /// </summary>
+        public async Task<SheetConvertResult> ConvertAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var url = _connection.GetBaseUrl() + "/api/music/convert";
+            using var request = new HttpRequestMessage(HttpMethod.Put, url)
+            {
+                Content = JsonContent.Create(new SheetConvertRequest { Ypid = id }, options: SheetApiConnection.JsonOptions)
+            };
+            return await _connection.SendAsync<SheetConvertResult>(request, cancellationToken);
         }
 
         /// <summary>

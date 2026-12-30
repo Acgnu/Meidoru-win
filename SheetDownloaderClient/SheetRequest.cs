@@ -99,6 +99,14 @@ namespace AcgnuX.SheetDownloader
     }
 
     /// <summary>
+    /// PUT /api/music/convert 请求体 { ypid }
+    /// </summary>
+    public class SheetConvertRequest
+    {
+        public int Ypid { get; set; }
+    }
+
+    /// <summary>
     /// PUT /api/music/name 请求体 { ypid, ypName }
     /// </summary>
     public class SheetNameRequest

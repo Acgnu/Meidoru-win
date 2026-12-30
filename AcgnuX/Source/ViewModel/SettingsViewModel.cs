@@ -8,6 +8,12 @@ namespace AcgnuX.Source.ViewModel
     /// </summary>
     public class SettingsViewModel : ObservableObject
     {
+        public string SheetPlayerDirectory
+        {
+            get => Settings.Default.SheetPlayerDirectory;
+            set => SetProperty(Settings.Default.SheetPlayerDirectory, value, Settings.Default, (s, v) => { s.SheetPlayerDirectory = v; s.Save(); });
+        }
+
         /// <summary>
         /// 乐谱目录
         /// </summary>

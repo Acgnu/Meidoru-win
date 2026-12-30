@@ -18,8 +18,6 @@ namespace AcgnuX.SheetDownloader
         public int YpCount { get; set; }
         // 版本 1, 2, 3
         public int Ver { get; set; }
-        // 热度(来自源站, 0 表示无)
-        public int Hot { get; set; }
         // 封面图相对URL(不包含域名, 例如 /img/1, 由客户端拼接乐谱服务地址得到完整URL)
         public string CoverImgUrl { get; set; }
         // 原始数据(下载时保存的源站返回原文, 仅 GET /api/music/info 返回)
@@ -39,19 +37,31 @@ namespace AcgnuX.SheetDownloader
 
     /// <summary>
     /// GET /api/replay 响应 data (查询乐谱播放文件类型)
-    /// replay: 77player / musicPlayer / none
-    /// version: 1=ypa2, 2=ypdx, -1=mp3 或 none
+    /// replay: sheetPlayer / 77player / musicPlayer / none
+    /// 77player 的 version: 1=旧 Flash, 2=旧 Exe, 3=无旧播放器；sheetPlayer 不按版本分流。
     /// </summary>
     public class SheetReplayData
     {
-        // 播放器类型: 77player / musicPlayer / none
+        // 播放器类型: sheetPlayer / 77player / musicPlayer / none
         public string Replay { get; set; }
-        // 播放文件版本: 1=ypa2, 2=ypdx, -1=mp3 或 none
+        // 旧播放器版本仅在 Replay 为 77player 时参与分流。
         public int Version { get; set; }
         // 播放文件相对URL(不包含域名, 例如 /api/resource/123777/play.mp3, 由客户端拼接乐谱服务地址得到完整URL)
         // 字段名连写为 playfile, 与 SnakeCaseLower 策略转换出的 play_file 不一致, 需显式指定原始字段名
         [JsonPropertyName("playfile")]
         public string PlayFile { get; set; }
+    }
+
+    /// <summary>
+    /// PUT /api/music/convert 响应 data；Ver 保持 3，Version 为生成文件的播放版本。
+    /// </summary>
+    public class SheetConvertResult
+    {
+        public int Ypid { get; set; }
+        public int Ver { get; set; }
+        public int Version { get; set; }
+        [JsonPropertyName("playfile")]
+        public string PlayFile { get; set; } = "";
     }
 
     /// <summary>

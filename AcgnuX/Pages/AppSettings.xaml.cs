@@ -21,6 +21,15 @@ namespace AcgnuX.Pages
             DataContext = ViewModel;
         }
 
+        private void OnChoosePlayerFolder(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var path = WindowUtil.OpenFolderDialogForPath(null);
+            if (!string.IsNullOrEmpty(path))
+            {
+                ViewModel.SheetPlayerDirectory = path;
+            }
+        }
+
         /// <summary>
         /// 选择数据库文件
         /// </summary>

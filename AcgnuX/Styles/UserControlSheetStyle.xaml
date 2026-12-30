@@ -34,13 +34,13 @@
     <Style TargetType="TextBlock" x:Key="SheetVersionTextBlockStyle">
         <Style.Triggers>
             <DataTrigger Binding="{Binding Ver}" Value="1">
-                <Setter Property="Text" Value="Flash" />
+                <Setter Property="Text" Value="🎹" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Ver}" Value="2">
                 <Setter Property="Text" Value="🎹" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Ver}" Value="3">
-                <Setter Property="Text" Value="🎵" />
+                <Setter Property="Text" Value="🎹" />
             </DataTrigger>
         </Style.Triggers>
     </Style> 
@@ -112,7 +112,6 @@
                         </Canvas>
                             <!--乐谱标题行-->
                         <StackPanel Orientation="Horizontal" Canvas.Left="83" Canvas.Top="10">
-                            <TextBlock Text="🔥" Foreground="#f6552a" VerticalAlignment="Center" Margin="0 0 3 0" Visibility="{Binding Hot, Converter={StaticResource FrameworkBooleanToVisibileConverter}}" />
                             <TextBox x:Name="SheetNameEditText" Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={bizc:StringTruncateConverter}, ConverterParameter=45}" Style="{StaticResource TextBoxSheetNameStyle}">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Enter" Command="{Binding OnEditSheetNameCommand}" />

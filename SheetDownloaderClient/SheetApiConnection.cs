@@ -21,11 +21,11 @@ namespace AcgnuX.SheetDownloader
             PropertyNameCaseInsensitive = true
         };
 
-        internal SheetApiConnection(Func<string> serverUrlProvider = null)
+        internal SheetApiConnection(Func<string> serverUrlProvider = null, HttpClient? httpClient = null)
         {
             _serverUrlProvider = serverUrlProvider ?? (() => null);
             //下载耗时较长(如批量/大文件), 超时放宽到 10 分钟
-            _httpClient = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+            _httpClient = httpClient ?? new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
         }
 
         /// <summary>

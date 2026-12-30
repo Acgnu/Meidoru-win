@@ -211,8 +211,7 @@ namespace AcgnuX.Source.ViewModel
                 Id = sheet.Ypid,
                 Ver = sheet.Ver,
                 Star = Convert.ToByte(sheet.Star),
-                YpCount = sheet.YpCount,
-                Hot = sheet.Hot == 1
+                YpCount = sheet.YpCount
             };
         }
 

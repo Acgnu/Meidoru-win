@@ -23,9 +23,6 @@
     <None Remove="Assets\exe\pmady.dll" />
     <None Remove="Assets\exe\wzsfont.ttf" />
     <None Remove="Assets\exe\ypres.dat" />
-    <None Remove="Assets\flash\flashplayer.exe" />
-    <None Remove="Assets\flash\sheet-player\Main.swf" />
-    <None Remove="Assets\flash\sounds.swf" />
     <None Remove="Assets\Ico\favicon.ico" />
     <None Remove="Assets\Images\avatar_default.jpg" />
     <None Remove="Assets\Images\icon_audio_file.png" />
@@ -62,12 +59,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Assets\exe\ypres.dat">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Assets\flash\flashplayer.exe">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Assets\flash\sheet-player\Main.swf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
